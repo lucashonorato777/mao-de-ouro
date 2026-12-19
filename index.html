@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mão de Ouro — Truco Catarinense • Baralho Espanhol</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+  <!-- MENU INICIAL COMPLETO (HOME SCREEN — MÃO DE OURO) -->
+  <section id="home-screen" class="home-screen" aria-label="Menu Inicial Mão de Ouro">
+    <div class="home-bg-glow" aria-hidden="true"></div>
+
+    <div class="home-topbar">
+      <button type="button" class="profile-chip-btn" id="btn-home-profile-chip" title="Abrir Perfil e Estatísticas">
+        <span class="pchip-avatar" id="home-pchip-avatar">😎</span>
+        <span class="pchip-meta">
+          <strong class="pchip-name" id="home-pchip-name">Você</strong>
+          <small class="pchip-title" id="home-pchip-title">Nv. 1 • Novato da Roda</small>
+        </span>
+      </button>
+
+      <div class="home-top-actions">
+        <button type="button" class="home-pill-btn" id="btn-home-guide" title="Guia de Regras Catarinenses">
+          📖 Regras SC
+        </button>
+        <button type="button" class="home-pill-btn" id="btn-home-sound" title="Alternar Som">
+          <span id="home-sound-icon">🔊</span> Som
+        </button>
+      </div>
+    </div>
+
+    <div class="home-center">
+      <div class="brand-hero">
+        <div class="brand-icon-wrap">
+          <img src="icon.png" alt="Ícone Mão de Ouro" class="brand-icon-img" />
+          <span class="brand-badge-sc">SANTA CATARINA</span>
+        </div>
+        <h1 class="brand-main-title">Mão de Ouro</h1>
+        <p class="brand-tagline">Truco Catarinense • Baralho Espanhol • Regra do 4 de Ouro</p>
+      </div>
+
+      <nav class="home-menu-grid" aria-label="Modos de jogo">
+        <button type="button" class="menu-card menu-card-primary" id="btn-menu-dupla">
+          <span class="mcard-tag">CLÁSSICO 2v2</span>
+          <span class="mcard-icon">🤝</span>
+          <span class="mcard-title">Dupla com Bots</span>
+          <span class="mcard-desc">Jogue com seu parceiro IA contra dupla adversária na roda</span>
+        </button>
+
+        <button type="button" class="menu-card menu-card-solo" id="btn-menu-solo">
+          <span class="mcard-tag">MANO A MANO</span>
+          <span class="mcard-icon">⚔️</span>
+          <span class="mcard-title">Modo Solo (1v1)</span>
+          <span class="mcard-desc">Duelo rápido cara a cara valendo blefe, truco e 4 de Ouro</span>
+        </button>
+
+        <button type="button" class="menu-card menu-card-multi" id="btn-menu-multi">
+          <span class="mcard-tag hot">ONLINE &amp; LOCAL</span>
+          <span class="mcard-icon">🌐</span>
+          <span class="mcard-title">Multiplayer (Salas)</span>
+          <span class="mcard-desc">Crie salas com senha, entre por código ou complete com bots</span>
+        </button>
+
+        <div class="menu-secondary-col">
+          <button type="button" class="menu-row-btn" id="btn-menu-settings">
+            <span class="mrow-icon">⚙️</span>
+            <span class="mrow-info">
+              <strong>Configurações da Mesa</strong>
+              <small id="home-rules-summary">Modo Vira • 4 de Ouro Ativo • 12 tentos</small>
+            </span>
+          </button>
+
+          <button type="button" class="menu-row-btn" id="btn-menu-profile">
+            <span class="mrow-icon">🏆</span>
+            <span class="mrow-info">
+              <strong>Perfil &amp; Conquistas</strong>
+              <small id="home-stats-summary">0 vitórias • 0 quedas • Ver histórico</small>
+            </span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <footer class="home-footer">
+      <span>Baralho Espanhol (40 cartas) • Ordem: <strong>3 &gt; 2 &gt; 1 &gt; 12 &gt; 11 &gt; 10 &gt; 7 &gt; 6 &gt; 5
+          &gt; 4</strong></span>
+    </footer>
+  </section>
+
+  <!-- PALCO DA MESA DE JOGO -->
+  <div id="app" class="app-shell" hidden>
+    <header class="hud-bar" role="banner">
+      <div class="hud-brand">
+        <div class="hud-logo" aria-hidden="true">
+          <img src="icon.png" alt="Mão de Ouro" />
+        </div>
+        <div class="hud-title-group">
+          <h1 class="hud-title">Mão de Ouro</h1>
+          <span id="hud-mode-subtitle" class="hud-subtitle">Baralho Espanhol • Modo Vira</span>
+        </div>
+      </div>
+
+      <div class="scoreboard" aria-label="Placar da Partida">
+        <div class="score-team score-us" id="score-box-us">
+          <div class="score-meta">
+            <span class="score-label" id="label-team-us">NÓS</span>
+            <span class="score-phase" id="phase-team-us" hidden>MALOS</span>
+          </div>
+          <div class="score-main">
+            <span class="score-num" id="score-num-us">0</span>
+            <div class="score-tally" id="tally-us" aria-hidden="true"></div>
+          </div>
+          <span class="score-quedas" id="quedas-us">0 quedas</span>
+        </div>
+
+        <div class="score-center">
+          <div class="stake-pill" id="stake-pill">
+            <span class="stake-label">VALENDO</span>
+            <span class="stake-value" id="stake-value">1</span>
+          </div>
+          <div class="round-dots" id="round-dots" aria-label="Resultado das rodadas">
+            <span class="r-dot" data-round="0" title="1ª rodada"></span>
+            <span class="r-dot" data-round="1" title="2ª rodada"></span>
+            <span class="r-dot" data-round="2" title="3ª rodada"></span>
+          </div>
+          <div class="score-target" id="score-target-label">até 12</div>
+        </div>
+
+        <div class="score-team score-them" id="score-box-them">
+          <div class="score-meta">
+            <span class="score-label" id="label-team-them">ELES</span>
+            <span class="score-phase" id="phase-team-them" hidden>MALOS</span>
+          </div>
+          <div class="score-main">
+            <div class="score-tally" id="tally-them" aria-hidden="true"></div>
+            <span class="score-num" id="score-num-them">0</span>
+          </div>
+          <span class="score-quedas" id="quedas-them">0 quedas</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-table-chat" class="icon-btn" type="button" hidden title="Chat da Sala"
+          aria-label="Abrir chat da sala">
+          <span>💬</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Som (ligado/desligado)" aria-label="Alternar som">
+          <span id="icon-sound">🔊</span>
+        </button>
+        <button id="btn-history" class="icon-btn" type="button" title="Histórico da mão"
+          aria-label="Abrir histórico da mão">
+          <span>📜</span>
+        </button>
+        <button id="btn-rules" class="icon-btn" type="button" title="Configurações da Mesa"
+          aria-label="Abrir configurações da mesa">
+          <span>⚙️</span>
+        </button>
+        <button id="btn-new-match" class="icon-btn" type="button" title="Voltar ao Menu Inicial"
+          aria-label="Voltar ao menu inicial">
+          <span>🏠</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="table-stage" aria-label="Mesa Mão de Ouro">
+      <div class="table-frame">
+        <div class="table-brass-pin pin-tl" aria-hidden="true"></div>
+        <div class="table-brass-pin pin-tr" aria-hidden="true"></div>
+        <div class="table-brass-pin pin-bl" aria-hidden="true"></div>
+        <div class="table-brass-pin pin-br" aria-hidden="true"></div>
+
+        <div class="table-felt" id="table-felt">
+          <div class="felt-ring" aria-hidden="true"></div>
+          <div class="felt-stitch" aria-hidden="true"></div>
+          <div class="felt-lamp" aria-hidden="true"></div>
+          <div class="felt-flash" id="felt-flash" aria-hidden="true"></div>
+
+          <div class="table-prop prop-chips" aria-hidden="true">
+            <span class="chip-stack c1"></span>
+            <span class="chip-stack c2"></span>
+            <span class="chip-stack c3"></span>
+          </div>
+
+          <!-- Caixinha de Tentos + Moeda de Ouro Espanhola (substitui o antigo Bar do Truco) -->
+          <div class="table-prop prop-ouro-relic" aria-hidden="true">
+            <div class="matchbox-prop">
+              <div class="matchbox-inner">
+                <span class="mb-label">TENTOS</span>
+                <span class="mb-diamond">♦</span>
+              </div>
+              <span class="loose-match lm1"></span>
+              <span class="loose-match lm2"></span>
+            </div>
+            <div class="gold-ouro-coin">
+              <span class="coin-ring">✦</span>
+            </div>
+          </div>
+
+          <section class="seat seat-north" id="seat-north" aria-label="Jogador do topo">
+            <div class="seat-badge" id="badge-north">
+              <div class="avatar" id="avatar-north">🤠</div>
+              <div class="seat-info">
+                <span class="seat-name" id="name-north">Parceiro</span>
+                <span class="seat-role" id="role-north">Dupla</span>
+              </div>
+              <span class="dealer-chip" id="dealer-north" hidden title="Quem deu as cartas">D</span>
+              <span class="mao-chip" id="mao-north" hidden title="Mão (primeiro a jogar)">M</span>
+            </div>
+            <div class="seat-hand seat-hand-horizontal" id="hand-north"></div>
+            <div class="speech-bubble" id="bubble-north" hidden></div>
+          </section>
+
+          <section class="seat seat-west" id="seat-west" hidden aria-label="Jogador da esquerda">
+            <div class="seat-badge" id="badge-west">
+              <div class="avatar" id="avatar-west">🧔</div>
+              <div class="seat-info">
+                <span class="seat-name" id="name-west">Chico</span>
+                <span class="seat-role" id="role-west">Adversário</span>
+              </div>
+              <span class="dealer-chip" id="dealer-west" hidden title="Quem deu as cartas">D</span>
+              <span class="mao-chip" id="mao-west" hidden title="Mão (primeiro a jogar)">M</span>
+            </div>
+            <div class="seat-hand seat-hand-vertical" id="hand-west"></div>
+            <div class="speech-bubble" id="bubble-west" hidden></div>
+          </section>
+
+          <section class="seat seat-east" id="seat-east" hidden aria-label="Jogador da direita">
+            <div class="seat-badge" id="badge-east">
+              <div class="avatar" id="avatar-east">🎩</div>
+              <div class="seat-info">
+                <span class="seat-name" id="name-east">Beto</span>
+                <span class="seat-role" id="role-east">Adversário</span>
+              </div>
+              <span class="dealer-chip" id="dealer-east" hidden title="Quem deu as cartas">D</span>
+              <span class="mao-chip" id="mao-east" hidden title="Mão (primeiro a jogar)">M</span>
+            </div>
+            <div class="seat-hand seat-hand-vertical" id="hand-east"></div>
+            <div class="speech-bubble" id="bubble-east" hidden></div>
+          </section>
+
+          <section class="table-center" id="table-center" aria-label="Centro da mesa">
+            <div class="center-status" id="center-status" role="status" aria-live="polite">
+              Prepare sua mão
+            </div>
+
+            <div class="deck-cluster" id="deck-cluster">
+              <div class="deck-stack" id="deck-stack" title="Monte do baralho">
+                <div class="deck-thickness"></div>
+                <div id="deck-top-card" class="deck-top-card"></div>
+              </div>
+              <div class="vira-slot" id="vira-slot" title="Vira (define as manilhas)">
+                <div id="vira-card-holder" class="vira-card-holder"></div>
+                <span class="vira-tag" id="vira-tag">VIRA</span>
+              </div>
+            </div>
+
+            <div class="manilha-pill" id="manilha-pill">
+              <span class="manilha-pill-title">MANILHAS</span>
+              <span class="manilha-pill-value" id="manilha-pill-value">—</span>
+            </div>
+
+            <div class="trick-mat" id="trick-mat">
+              <div class="trick-slot trick-north" id="trick-slot-north"></div>
+              <div class="trick-slot trick-west" id="trick-slot-west"></div>
+              <div class="trick-slot trick-east" id="trick-slot-east"></div>
+              <div class="trick-slot trick-south" id="trick-slot-south"></div>
+            </div>
+
+            <div class="table-callout" id="table-callout" hidden aria-live="assertive">
+              <span class="callout-sub" id="callout-sub"></span>
+              <span class="callout-main" id="callout-main"></span>
+            </div>
+
+            <div class="anim-layer" id="anim-layer" aria-hidden="true"></div>
+            <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
+          </section>
+
+          <section class="seat seat-south" id="seat-south" aria-label="Sua mão">
+            <div class="speech-bubble" id="bubble-south" hidden></div>
+            <div class="human-hand-wrap">
+              <div class="seat-hand seat-hand-human" id="hand-south"></div>
+            </div>
+            <div class="seat-badge seat-badge-human" id="badge-south">
+              <div class="avatar" id="avatar-south">😎</div>
+              <div class="seat-info">
+                <span class="seat-name" id="name-south">Você</span>
+                <span class="seat-role" id="role-south">Nós</span>
+              </div>
+              <span class="dealer-chip" id="dealer-south" hidden title="Quem deu as cartas">D</span>
+              <span class="mao-chip" id="mao-south" hidden title="Mão (primeiro a jogar)">M</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <aside class="suit-legend" id="suit-legend" aria-label="Ordem de força das manilhas">
+        <div class="legend-title" id="legend-title">Manilhas (naipes)</div>
+        <div class="legend-items" id="legend-items"></div>
+      </aside>
+
+      <aside class="history-drawer" id="history-drawer" hidden aria-label="Histórico rápido da mão">
+        <div class="drawer-header">
+          <h2>Histórico da Mão</h2>
+          <button type="button" class="drawer-close" id="btn-close-history" aria-label="Fechar histórico">✕</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <p class="history-empty">Nenhuma jogada registrada ainda.</p>
+        </div>
+      </aside>
+
+      <aside class="history-drawer chat-drawer" id="ingame-chat-drawer" hidden aria-label="Chat da Sala">
+        <div class="drawer-header">
+          <h2>Chat da Mesa</h2>
+          <button type="button" class="drawer-close" id="btn-close-ingame-chat" aria-label="Fechar chat">✕</button>
+        </div>
+        <div class="quick-emotes-bar" id="quick-emotes-bar">
+          <button type="button" class="emote-chip" data-msg="TRUCO, MARRECO!">🔥 Truco!</button>
+          <button type="button" class="emote-chip" data-msg="Olha o 4 de Ouro aí!">🪙 4 de Ouro!</button>
+          <button type="button" class="emote-chip" data-msg="Boa, parceiro!">👏 Boa!</button>
+          <button type="button" class="emote-chip" data-msg="Cai pra dentro!">😎 Cai!</button>
+        </div>
+        <div class="history-list" id="ingame-chat-list"></div>
+        <form id="form-ingame-chat" class="chat-input-row">
+          <input type="text" id="input-ingame-chat" class="text-input" maxlength="120"
+            placeholder="Mandar recado na mesa..." />
+          <button type="submit" class="btn-chat-send">Enviar</button>
+        </form>
+      </aside>
+    </main>
+
+    <footer class="action-bar" id="action-bar" role="region" aria-label="Ações do jogador">
+      <div class="action-prompt" id="action-prompt"></div>
+      <div class="action-buttons" id="action-buttons"></div>
+    </footer>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES DA MESA -->
+  <div class="modal-backdrop" id="modal-lobby" hidden role="dialog" aria-modal="true" aria-labelledby="lobby-title">
+    <div class="modal-card modal-lobby-card">
+      <div class="modal-header">
+        <div class="modal-brand-head">
+          <img src="icon.png" alt="" class="modal-mini-icon" />
+          <div>
+            <span class="modal-eyebrow">BARALHO ESPANHOL • 40 CARTAS</span>
+            <h2 id="lobby-title" class="modal-title">Configurações da Mesa</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-lobby" aria-label="Fechar configurações">✕</button>
+      </div>
+
+      <div class="modal-body lobby-grid">
+        <div class="setting-block setting-full">
+          <label class="setting-label" for="opt-player-name">Seu nome na mesa</label>
+          <input type="text" id="opt-player-name" class="text-input" maxlength="16" placeholder="Você" value="Você" />
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Modo de Jogo</span>
+          <div class="segmented" data-setting="gameMode">
+            <button type="button" class="seg-btn active" data-value="2v2">Dupla (2v2)</button>
+            <button type="button" class="seg-btn" data-value="1v1">Solo (1v1)</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Dificuldade dos Bots</span>
+          <div class="segmented" data-setting="difficulty">
+            <button type="button" class="seg-btn" data-value="easy">Fácil</button>
+            <button type="button" class="seg-btn active" data-value="medium">Médio</button>
+            <button type="button" class="seg-btn" data-value="hard">Difícil</button>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full">
+          <span class="setting-label">Sistema de Manilhas</span>
+          <div class="segmented" data-setting="manilhaMode">
+            <button type="button" class="seg-btn active" data-value="catarinense">Catarinense com Vira (Padrão)</button>
+            <button type="button" class="seg-btn" data-value="gauderio">Gaudério / Cego (Fixas)</button>
+          </div>
+          <p class="setting-hint" id="hint-manilha-mode">
+            Uma carta é virada na mesa; as 4 cartas imediatamente acima são as manilhas da mão.
+          </p>
+        </div>
+
+        <div class="setting-block setting-full" id="wrap-suit-order">
+          <label class="setting-label" for="opt-suit-order">Ordem de desempate dos naipes das manilhas</label>
+          <select id="opt-suit-order" class="select-input">
+            <option value="bastos-copas-espadas-ouros">Bastos &gt; Copas &gt; Espadas &gt; Ouros (Padrão)</option>
+            <option value="espadas-bastos-copas-ouros">Espadas &gt; Bastos &gt; Copas &gt; Ouros</option>
+            <option value="ouros-espadas-copas-bastos">Ouros &gt; Espadas &gt; Copas &gt; Bastos</option>
+          </select>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight" id="wrap-four-ouro">
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Regra Especial do 4 de Ouro</span>
+              <p class="setting-hint">Permite trocar o coringa (vira) antes de jogar a 1ª carta na mão.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-four-ouro" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="wrap-four-ouro-behavior" class="sub-setting">
+            <span class="sub-label">Comportamento da troca:</span>
+            <div class="segmented" data-setting="fourOuroMode">
+              <button type="button" class="seg-btn active" data-value="deck">Vira a carta do monte</button>
+              <button type="button" class="seg-btn" data-value="direct">Troca direto com a vira</button>
+            </div>
+            <p class="setting-hint" id="hint-four-ouro-mode">
+              O 4 de Ouro permanece na mão, a vira atual é descartada e uma nova vira sai do monte.
+            </p>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Pontuação da Partida</span>
+          <div class="segmented" data-setting="targetScore">
+            <button type="button" class="seg-btn active" data-value="12">12 tentos</button>
+            <button type="button" class="seg-btn" data-value="24">24 (Malos/Buenos)</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Empate nas 3 rodadas</span>
+          <div class="segmented" data-setting="tripleTieRule">
+            <button type="button" class="seg-btn active" data-value="nobody">Ninguém pontua</button>
+            <button type="button" class="seg-btn" data-value="mao">Vence o mão</button>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight">
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Mão às Cegas em 11 × 11 (Mão de Ferro)</span>
+              <p class="setting-hint" id="hint-mao-ferro">
+                Quando empatado em 11 × 11 (ou 23 × 23), todos jogam no escuro — cartas só revelam ao cair na mesa.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-mao-ferro" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Marcador Visual</span>
+          <div class="segmented" data-setting="tallyStyle">
+            <button type="button" class="seg-btn active" data-value="matches">Palitos de Fósforo</button>
+            <button type="button" class="seg-btn" data-value="beans">Feijões</button>
+          </div>
+        </div>
+
+        <div class="setting-block">
+          <span class="setting-label">Ritmo das Animações</span>
+          <div class="segmented" data-setting="animSpeed">
+            <button type="button" class="seg-btn active" data-value="normal">Cinemático</button>
+            <button type="button" class="seg-btn" data-value="fast">Rápido</button>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full">
+          <div class="toggle-row compact">
+            <div>
+              <span class="setting-label">Efeitos Sonoros</span>
+              <p class="setting-hint">Batida na mesa, embaralhar, virar carta, 4 de Ouro e grito de truco</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-sound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight" id="wrap-envido" hidden>
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Ativar Envido / Flor (Gaudério)</span>
+              <p class="setting-hint">Permite cantar Envido, Real Envido, Falta Envido e Flor na 1ª rodada.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-envido" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btn-save-settings-only">Salvar Regras</button>
+        <button type="button" class="btn-primary-gold" id="btn-start-game">Iniciar Partida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MULTIPLAYER — SALAS PÚBLICAS & PRIVADAS COM SENHA -->
+  <div class="modal-backdrop" id="modal-multiplayer" hidden role="dialog" aria-modal="true" aria-labelledby="mp-title">
+    <div class="modal-card modal-mp-card">
+      <div class="modal-header">
+        <div class="modal-brand-head">
+          <img src="icon.png" alt="" class="modal-mini-icon" />
+          <div>
+            <span class="modal-eyebrow">SALAS P2P ONLINE &amp; REDE LOCAL</span>
+            <h2 id="mp-title" class="modal-title">Multiplayer — Salas</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-mp" aria-label="Fechar multiplayer">✕</button>
+      </div>
+
+      <div class="modal-body" id="mp-browser-view">
+        <div class="mp-tabs">
+          <button type="button" class="mp-tab active" data-mptab="browse">Salas Abertas</button>
+          <button type="button" class="mp-tab" data-mptab="create">Criar Sala</button>
+          <button type="button" class="mp-tab" data-mptab="join">Entrar por Código</button>
+        </div>
+
+        <div id="mp-error-banner" class="mp-alert error" hidden></div>
+        <div id="mp-info-banner" class="mp-alert info" hidden></div>
+
+        <div class="mp-panel" id="mp-panel-browse">
+          <div class="mp-list-head">
+            <span>Escolha uma roda para sentar (salas com 🔒 pedem senha):</span>
+            <button type="button" class="btn-mini" id="btn-refresh-rooms">↻ Atualizar</button>
+          </div>
+          <div class="mp-rooms-list" id="mp-rooms-list"></div>
+        </div>
+
+        <div class="mp-panel" id="mp-panel-create" hidden>
+          <div class="lobby-grid">
+            <div class="setting-block setting-full">
+              <label class="setting-label" for="mp-room-name">Nome da Sala</label>
+              <input type="text" id="mp-room-name" class="text-input" maxlength="28"
+                placeholder="Ex: Roda de Floripa" />
+            </div>
+
+            <div class="setting-block">
+              <label class="setting-label" for="mp-room-password">Senha da Sala (opcional)</label>
+              <input type="password" id="mp-room-password" class="text-input" maxlength="16"
+                placeholder="Deixe vazio p/ pública" />
+              <p class="setting-hint">Se definir senha, só entra quem tiver o código + senha.</p>
+            </div>
+
+            <div class="setting-block">
+              <span class="setting-label">Formato da Mesa</span>
+              <div class="segmented" data-setting="mpGameMode">
+                <button type="button" class="seg-btn active" data-value="2v2">Dupla (4 lugares)</button>
+                <button type="button" class="seg-btn" data-value="1v1">Solo (2 lugares)</button>
+              </div>
+            </div>
+
+            <div class="setting-block setting-full">
+              <span class="setting-label">Regra de Manilhas da Sala</span>
+              <div class="segmented" data-setting="mpManilhaMode">
+                <button type="button" class="seg-btn active" data-value="catarinense">Catarinense c/ Vira + 4 de
+                  Ouro</button>
+                <button type="button" class="seg-btn" data-value="gauderio">Gaudério / Cego (Fixas)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mp-create-actions">
+            <button type="button" class="btn-primary-gold" id="btn-create-room-confirm">✨ Criar Sala Agora</button>
+          </div>
+        </div>
+
+        <div class="mp-panel" id="mp-panel-join" hidden>
+          <div class="lobby-grid">
+            <div class="setting-block">
+              <label class="setting-label" for="mp-join-code">Código da Sala</label>
+              <input type="text" id="mp-join-code" class="text-input code-upper" maxlength="8"
+                placeholder="Ex: AB7K9" />
+            </div>
+            <div class="setting-block">
+              <label class="setting-label" for="mp-join-password">Senha (se privada)</label>
+              <input type="password" id="mp-join-password" class="text-input" maxlength="16"
+                placeholder="Senha da sala" />
+            </div>
+          </div>
+          <p class="setting-hint" style="margin-top:8px;">
+            Funciona via internet (WebRTC P2P) com amigos usando o código da sala ou instantaneamente entre abas locais.
+          </p>
+          <div class="mp-create-actions">
+            <button type="button" class="btn-primary-gold" id="btn-join-room-confirm">🚪 Entrar na Sala</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body" id="mp-waiting-view" hidden>
+        <div class="mp-room-banner">
+          <div>
+            <div class="mp-room-title-row">
+              <strong id="mp-wait-name">Sala</strong>
+              <span class="mp-lock-badge" id="mp-wait-lock" hidden>🔒 Privada</span>
+            </div>
+            <span class="mp-net-status" id="mp-wait-net">Online</span>
+          </div>
+          <div class="mp-code-box">
+            <span class="mp-code-lbl">CÓDIGO</span>
+            <strong class="mp-code-val" id="mp-wait-code">-----</strong>
+            <button type="button" class="btn-mini" id="btn-copy-room-code">Copiar</button>
+          </div>
+        </div>
+
+        <div class="mp-seats-grid" id="mp-seats-grid"></div>
+        <p class="setting-hint" style="text-align:center;margin:6px 0 10px;">
+          Lugares vagos são preenchidos automaticamente por Bots inteligentes ao iniciar a partida.
+        </p>
+
+        <div class="mp-chat-box">
+          <div class="mp-chat-messages" id="mp-chat-messages"></div>
+          <form id="form-mp-chat" class="chat-input-row">
+            <input type="text" id="input-mp-chat" class="text-input" maxlength="120"
+              placeholder="Conversar na sala..." />
+            <button type="submit" class="btn-chat-send">Enviar</button>
+          </form>
+        </div>
+
+        <div class="mp-waiting-footer">
+          <button type="button" class="btn-secondary" id="btn-leave-room">Sair da Sala</button>
+          <button type="button" class="btn-primary-gold" id="btn-mp-start-match">Iniciar Partida da Sala</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL DO JOGADOR, CONQUISTAS & HISTÓRICO -->
+  <div class="modal-backdrop" id="modal-profile" hidden role="dialog" aria-modal="true" aria-labelledby="profile-title">
+    <div class="modal-card modal-profile-card">
+      <div class="modal-header">
+        <div class="modal-brand-head">
+          <img src="icon.png" alt="" class="modal-mini-icon" />
+          <div>
+            <span class="modal-eyebrow">CARREIRA &amp; ESTATÍSTICAS</span>
+            <h2 id="profile-title" class="modal-title">Perfil do Truqueiro</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-profile" aria-label="Fechar perfil">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="profile-hero-card">
+          <div class="profile-big-avatar" id="prof-current-avatar">😎</div>
+          <div class="profile-hero-fields">
+            <div class="prof-name-row">
+              <input type="text" id="prof-name-input" class="text-input" maxlength="16" placeholder="Seu apelido" />
+              <button type="button" class="btn-mini-gold" id="btn-save-profile">Salvar Perfil</button>
+            </div>
+            <input type="text" id="prof-bio-input" class="text-input" maxlength="42"
+              placeholder="Frase ou cidade (ex: Floripa - SC)" />
+            <div class="prof-xp-bar-wrap">
+              <div class="prof-xp-labels">
+                <strong id="prof-rank-label">Nv. 1 • Novato da Roda</strong>
+                <span id="prof-xp-text">0 / 80 XP</span>
+              </div>
+              <div class="prof-xp-track">
+                <div class="prof-xp-fill" id="prof-xp-fill" style="width: 10%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-block" style="margin-top:12px;">
+          <span class="setting-label">Escolha seu Avatar na Mesa</span>
+          <div class="avatar-picker-grid" id="prof-avatar-grid"></div>
+        </div>
+
+        <div class="prof-stats-grid" id="prof-stats-grid"></div>
+
+        <div class="setting-block" style="margin-top:14px;">
+          <span class="setting-label">Conquistas Mão de Ouro</span>
+          <div class="achievements-grid" id="prof-achievements-grid"></div>
+        </div>
+
+        <div class="setting-block" style="margin-top:14px;">
+          <div class="mp-list-head">
+            <span class="setting-label">Últimas Quedas</span>
+            <button type="button" class="btn-mini" id="btn-reset-stats">Zerar Estatísticas</button>
+          </div>
+          <div class="prof-recent-list" id="prof-recent-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIA DE REGRAS -->
+  <div class="modal-backdrop" id="modal-guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-brand-head">
+          <img src="icon.png" alt="" class="modal-mini-icon" />
+          <div>
+            <span class="modal-eyebrow">MANUAL DA RODA</span>
+            <h2 id="guide-title" class="modal-title">Regras — Mão de Ouro (SC)</h2>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btn-close-guide" aria-label="Fechar guia">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-highlight" style="margin-bottom:10px;">
+          <strong>🪙 Regra Especial do 4 de Ouro (Catarinense):</strong>
+          <p class="setting-hint" style="margin-top:4px;">
+            Recebeu o <strong>4 de Ouro</strong> na mão no Modo Vira? Antes de jogar sua 1ª carta, aperte
+            <em>"Trocar Coringa (4 de Ouro)"</em> para virar uma nova carta do monte (ou trocar direto com a vira da
+            mesa).
+          </p>
+        </div>
+        <div class="rule-highlight" style="margin-bottom:10px;">
+          <strong>🃏 Baralho Espanhol (40 Cartas — sem 8 e 9):</strong>
+          <p class="setting-hint" style="margin-top:4px;">
+            Ordem base: <strong>3 &gt; 2 &gt; 1 (Ás) &gt; 12 (Rei) &gt; 11 (Cavalo) &gt; 10 (Sota) &gt; 7 &gt; 6 &gt; 5
+              &gt; 4</strong>.<br />
+            No <strong>Modo Vira</strong>, as 4 cartas acima da Vira viram Manilhas (Bastos &gt; Copas &gt; Espadas &gt;
+            Ouros).<br />
+            No <strong>Modo Gaudério / Cego</strong>, manilhas fixas: <em>1 de Espadas &gt; 1 de Bastos &gt; 7 de
+              Espadas &gt; 7 de Ouros</em>.
+          </p>
+        </div>
+        <div class="rule-highlight">
+          <strong>🔥 Apostas, Mão de 11 e Mão de Ferro:</strong>
+          <p class="setting-hint" style="margin-top:4px;">
+            • Escalada: <strong>Truco (3) → Seis (6) → Nove (9) → Doze (12)</strong>.<br />
+            • <strong>Mão de 11:</strong> A dupla com 11 tentos vê as cartas do parceiro e decide se joga (vale 3) ou
+            corre (+1 pro adversário).<br />
+            • <strong>Mão de Ferro (11×11):</strong> Todos jogam no escuro; cartas só revelam ao bater na mesa!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIM DE PARTIDA -->
+  <div class="modal-backdrop" id="modal-match-end" hidden role="dialog" aria-modal="true"
+    aria-labelledby="match-end-title">
+    <div class="modal-card modal-compact">
+      <div class="match-end-trophy" id="match-end-trophy" aria-hidden="true">🏆</div>
+      <h2 id="match-end-title" class="modal-title">Vitória!</h2>
+      <p id="match-end-subtitle" class="match-end-subtitle"></p>
+      <div class="match-end-stats" id="match-end-stats"></div>
+      <div class="modal-footer center">
+        <button type="button" class="btn-secondary" id="btn-end-home">Menu Inicial</button>
+        <button type="button" class="btn-secondary" id="btn-end-lobby">Regras</button>
+        <button type="button" class="btn-primary-gold" id="btn-rematch">Jogar Revanche</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SENHA DE SALA PRIVADA -->
+  <div class="modal-backdrop" id="modal-room-pwd" hidden role="dialog" aria-modal="true">
+    <div class="modal-card modal-compact">
+      <h3 class="modal-title" style="font-size:20px;">🔒 Sala Protegida</h3>
+      <p class="setting-hint" id="pwd-modal-desc" style="margin:8px 0 12px;">Digite a senha para entrar na mesa:</p>
+      <input type="password" id="pwd-modal-input" class="text-input" maxlength="16" placeholder="Senha da sala" />
+      <div class="modal-footer center" style="margin-top:10px;">
+        <button type="button" class="btn-secondary" id="btn-pwd-cancel">Cancelar</button>
+        <button type="button" class="btn-primary-gold" id="btn-pwd-confirm">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PeerJS para salas P2P online (funciona 100% offline/local também se sem rede) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+
+  <script src="js/constants.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/deck.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cards-svg.js"></script>
+  <script src="js/bot-ai.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/multiplayer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
