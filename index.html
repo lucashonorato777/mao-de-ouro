@@ -49,7 +49,7 @@
           <span class="mcard-tag">CLÁSSICO 2v2</span>
           <span class="mcard-icon">🤝</span>
           <span class="mcard-title">Dupla com Bots</span>
-          <span class="mcard-desc">Jogue com seu parceiro IA contra dupla adversária na roda</span>
+          <span class="mcard-desc">Corte o baralho, mande sinais, veja a mão na hora do truco e jogue em dupla</span>
         </button>
 
         <button type="button" class="menu-card menu-card-solo" id="btn-menu-solo">
@@ -87,7 +87,8 @@
     </div>
 
     <footer class="home-footer">
-      <span>Baralho Espanhol (40 cartas) • Ordem: <strong>3 &gt; 2 &gt; 1 &gt; 12 &gt; 11 &gt; 10 &gt; 7 &gt; 6 &gt; 5 &gt; 4</strong></span>
+      <span>Baralho Espanhol (40 cartas) • Ordem: <strong>3 &gt; 2 &gt; 1 &gt; 12 &gt; 11 &gt; 10 &gt; 7 &gt; 6 &gt; 5
+          &gt; 4</strong></span>
     </footer>
   </section>
 
@@ -144,19 +145,23 @@
       </div>
 
       <div class="hud-actions">
-        <button id="btn-table-chat" class="icon-btn" type="button" hidden title="Chat da Sala" aria-label="Abrir chat da sala">
+        <button id="btn-table-chat" class="icon-btn" type="button" hidden title="Chat da Sala"
+          aria-label="Abrir chat da sala">
           <span>💬</span>
         </button>
         <button id="btn-sound" class="icon-btn" type="button" title="Som (ligado/desligado)" aria-label="Alternar som">
           <span id="icon-sound">🔊</span>
         </button>
-        <button id="btn-history" class="icon-btn" type="button" title="Histórico da mão" aria-label="Abrir histórico da mão">
+        <button id="btn-history" class="icon-btn" type="button" title="Histórico da mão"
+          aria-label="Abrir histórico da mão">
           <span>📜</span>
         </button>
-        <button id="btn-rules" class="icon-btn" type="button" title="Configurações da Mesa" aria-label="Abrir configurações da mesa">
+        <button id="btn-rules" class="icon-btn" type="button" title="Configurações da Mesa"
+          aria-label="Abrir configurações da mesa">
           <span>⚙️</span>
         </button>
-        <button id="btn-new-match" class="icon-btn" type="button" title="Voltar ao Menu Inicial" aria-label="Voltar ao menu inicial">
+        <button id="btn-new-match" class="icon-btn" type="button" title="Voltar ao Menu Inicial"
+          aria-label="Voltar ao menu inicial">
           <span>🏠</span>
         </button>
       </div>
@@ -270,6 +275,17 @@
               <span class="callout-main" id="callout-main"></span>
             </div>
 
+            <!-- Painel de Corte do Baralho (quando o jogador ao lado embaralha) -->
+            <div class="cut-deck-overlay" id="cut-deck-overlay" hidden>
+              <div class="cut-deck-box">
+                <span class="cut-deck-eyebrow" id="cut-deck-eyebrow">CORTE DO BARALHO</span>
+                <h3 class="cut-deck-title" id="cut-deck-title">Você cortou o monte no meio!</h3>
+                <div class="cut-deck-card-slot" id="cut-deck-card-slot"></div>
+                <p class="cut-deck-hint" id="cut-deck-hint">Olhe a carta acima e escolha na barra abaixo se passa para
+                  sua dupla, fica com ela ou corta seco.</p>
+              </div>
+            </div>
+
             <div class="anim-layer" id="anim-layer" aria-hidden="true"></div>
             <div class="fx-layer" id="fx-layer" aria-hidden="true"></div>
           </section>
@@ -320,9 +336,22 @@
         </div>
         <div class="history-list" id="ingame-chat-list"></div>
         <form id="form-ingame-chat" class="chat-input-row">
-          <input type="text" id="input-ingame-chat" class="text-input" maxlength="120" placeholder="Mandar recado na mesa..." />
+          <input type="text" id="input-ingame-chat" class="text-input" maxlength="120"
+            placeholder="Mandar recado na mesa..." />
           <button type="submit" class="btn-chat-send">Enviar</button>
         </form>
+      </aside>
+
+      <!-- Menu Rápido de Sinais de Mesa (Dupla 2v2 — todos na mesa veem o gesto!) -->
+      <aside class="signals-popover" id="signals-popover" hidden aria-label="Sinais de mesa para a dupla">
+        <div class="signals-head">
+          <div>
+            <strong>😉 Sinais de Mesa (Dupla)</strong>
+            <small>Todo mundo na mesa vê o gesto — simboliza os sinais reais da roda!</small>
+          </div>
+          <button type="button" class="drawer-close" id="btn-close-signals" aria-label="Fechar sinais">✕</button>
+        </div>
+        <div class="signals-grid" id="signals-grid"></div>
       </aside>
     </main>
 
@@ -393,7 +422,8 @@
           <div class="toggle-row">
             <div>
               <span class="setting-label">Regra Especial do 4 de Ouro</span>
-              <p class="setting-hint">Permite trocar o coringa (vira) antes de jogar a 1ª carta na mão.</p>
+              <p class="setting-hint">Permite descartar o 4 de Ouro, comprar outra carta e trocar o coringa antes da 1ª
+                jogada.</p>
             </div>
             <label class="switch">
               <input type="checkbox" id="opt-four-ouro" checked />
@@ -403,11 +433,11 @@
           <div id="wrap-four-ouro-behavior" class="sub-setting">
             <span class="sub-label">Comportamento da troca:</span>
             <div class="segmented" data-setting="fourOuroMode">
-              <button type="button" class="seg-btn active" data-value="deck">Vira a carta do monte</button>
+              <button type="button" class="seg-btn active" data-value="deck">Descarta + Compra nova (Padrão SC)</button>
               <button type="button" class="seg-btn" data-value="direct">Troca direto com a vira</button>
             </div>
             <p class="setting-hint" id="hint-four-ouro-mode">
-              O 4 de Ouro permanece na mão, a vira atual é descartada e uma nova vira sai do monte.
+              Você descarta o 4 de Ouro, compra outra carta do baralho pra substituir na mão e vira um novo coringa.
             </p>
           </div>
         </div>
@@ -438,6 +468,54 @@
             </div>
             <label class="switch">
               <input type="checkbox" id="opt-mao-ferro" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight">
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Ver Cartas da Dupla quando Pedirem Truco (2v2)</span>
+              <p class="setting-hint">
+                Quando a outra dupla pede Truco (ou Seis/Nove/Doze), você vê as cartas do parceiro antes de aceitar ou
+                correr.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-truco-peek" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight">
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Corte do Baralho: Olhar e Passar p/ Dupla (2v2)</span>
+              <p class="setting-hint">
+                Quando o jogador ao lado embaralha, você corta o monte no meio, olha 1 carta e pode passar para sua
+                dupla.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-cut-pass" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full rule-highlight">
+          <div class="toggle-row">
+            <div>
+              <span class="setting-label">Sinais de Mesa para a Dupla (2v2)</span>
+              <p class="setting-hint">
+                Habilita o botão de Sinais (piscada, sobrancelha, biquinho, língua...) visíveis na roda para simbolizar
+                os sinais reais.
+              </p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-signals" checked />
               <span class="slider"></span>
             </label>
           </div>
@@ -529,12 +607,14 @@
           <div class="lobby-grid">
             <div class="setting-block setting-full">
               <label class="setting-label" for="mp-room-name">Nome da Sala</label>
-              <input type="text" id="mp-room-name" class="text-input" maxlength="28" placeholder="Ex: Roda de Floripa" />
+              <input type="text" id="mp-room-name" class="text-input" maxlength="28"
+                placeholder="Ex: Roda de Floripa" />
             </div>
 
             <div class="setting-block">
               <label class="setting-label" for="mp-room-password">Senha da Sala (opcional)</label>
-              <input type="password" id="mp-room-password" class="text-input" maxlength="16" placeholder="Deixe vazio p/ pública" />
+              <input type="password" id="mp-room-password" class="text-input" maxlength="16"
+                placeholder="Deixe vazio p/ pública" />
               <p class="setting-hint">Se definir senha, só entra quem tiver o código + senha.</p>
             </div>
 
@@ -549,7 +629,8 @@
             <div class="setting-block setting-full">
               <span class="setting-label">Regra de Manilhas da Sala</span>
               <div class="segmented" data-setting="mpManilhaMode">
-                <button type="button" class="seg-btn active" data-value="catarinense">Catarinense c/ Vira + 4 de Ouro</button>
+                <button type="button" class="seg-btn active" data-value="catarinense">Catarinense c/ Vira + 4 de
+                  Ouro</button>
                 <button type="button" class="seg-btn" data-value="gauderio">Gaudério / Cego (Fixas)</button>
               </div>
             </div>
@@ -564,11 +645,13 @@
           <div class="lobby-grid">
             <div class="setting-block">
               <label class="setting-label" for="mp-join-code">Código da Sala</label>
-              <input type="text" id="mp-join-code" class="text-input code-upper" maxlength="8" placeholder="Ex: AB7K9" />
+              <input type="text" id="mp-join-code" class="text-input code-upper" maxlength="8"
+                placeholder="Ex: AB7K9" />
             </div>
             <div class="setting-block">
               <label class="setting-label" for="mp-join-password">Senha (se privada)</label>
-              <input type="password" id="mp-join-password" class="text-input" maxlength="16" placeholder="Senha da sala" />
+              <input type="password" id="mp-join-password" class="text-input" maxlength="16"
+                placeholder="Senha da sala" />
             </div>
           </div>
           <p class="setting-hint" style="margin-top:8px;">
@@ -604,7 +687,8 @@
         <div class="mp-chat-box">
           <div class="mp-chat-messages" id="mp-chat-messages"></div>
           <form id="form-mp-chat" class="chat-input-row">
-            <input type="text" id="input-mp-chat" class="text-input" maxlength="120" placeholder="Conversar na sala..." />
+            <input type="text" id="input-mp-chat" class="text-input" maxlength="120"
+              placeholder="Conversar na sala..." />
             <button type="submit" class="btn-chat-send">Enviar</button>
           </form>
         </div>
@@ -639,7 +723,8 @@
               <input type="text" id="prof-name-input" class="text-input" maxlength="16" placeholder="Seu apelido" />
               <button type="button" class="btn-mini-gold" id="btn-save-profile">Salvar Perfil</button>
             </div>
-            <input type="text" id="prof-bio-input" class="text-input" maxlength="42" placeholder="Frase ou cidade (ex: Floripa - SC)" />
+            <input type="text" id="prof-bio-input" class="text-input" maxlength="42"
+              placeholder="Frase ou cidade (ex: Floripa - SC)" />
             <div class="prof-xp-bar-wrap">
               <div class="prof-xp-labels">
                 <strong id="prof-rank-label">Nv. 1 • Novato da Roda</strong>
@@ -693,23 +778,28 @@
           <strong>🪙 Regra Especial do 4 de Ouro (Catarinense):</strong>
           <p class="setting-hint" style="margin-top:4px;">
             Recebeu o <strong>4 de Ouro</strong> na mão no Modo Vira? Antes de jogar sua 1ª carta, aperte
-            <em>"Trocar Coringa (4 de Ouro)"</em> para virar uma nova carta do monte (ou trocar direto com a vira da mesa).
+            <em>"Trocar Coringa (4 de Ouro)"</em>: você <strong>descarta o 4 de Ouro</strong>, compra outra carta do
+            baralho pra substituir na sua mão e vira um novo coringa!
           </p>
         </div>
         <div class="rule-highlight" style="margin-bottom:10px;">
-          <strong>🃏 Baralho Espanhol (40 Cartas — sem 8 e 9):</strong>
+          <strong>✂️ Corte no Meio, Sinais e Consulta no Truco (2v2):</strong>
           <p class="setting-hint" style="margin-top:4px;">
-            Ordem base: <strong>3 &gt; 2 &gt; 1 (Ás) &gt; 12 (Rei) &gt; 11 (Cavalo) &gt; 10 (Sota) &gt; 7 &gt; 6 &gt; 5 &gt; 4</strong>.<br />
-            No <strong>Modo Vira</strong>, as 4 cartas acima da Vira viram Manilhas (Bastos &gt; Copas &gt; Espadas &gt; Ouros).<br />
-            No <strong>Modo Gaudério / Cego</strong>, manilhas fixas: <em>1 de Espadas &gt; 1 de Bastos &gt; 7 de Espadas &gt; 7 de Ouros</em>.
+            • <strong>Corte do Baralho:</strong> Quando o jogador à sua direita embaralha, você corta o monte no meio,
+            olha 1 carta e escolhe se passa para o parceiro, fica com ela ou corta seco.<br />
+            • <strong>Truco c/ Consulta:</strong> Quando a outra dupla pede Truco, você vê as cartas do seu parceiro
+            antes de decidir se aceita ou corre.<br />
+            • <strong>Sinais de Mesa:</strong> Use o botão <em>"😉 Sinais"</em> (ou tecla <strong>S</strong>) para
+            mandar gestos clássicos pra sua dupla — todo mundo na mesa vê!
           </p>
         </div>
         <div class="rule-highlight">
-          <strong>🔥 Apostas, Mão de 11 e Mão de Ferro:</strong>
+          <strong>🃏 Baralho Espanhol (40 Cartas — sem 8 e 9):</strong>
           <p class="setting-hint" style="margin-top:4px;">
-            • Escalada: <strong>Truco (3) → Seis (6) → Nove (9) → Doze (12)</strong>.<br />
-            • <strong>Mão de 11:</strong> A dupla com 11 tentos vê as cartas do parceiro e decide se joga (vale 3) ou corre (+1 pro adversário).<br />
-            • <strong>Mão de Ferro (11×11):</strong> Todos jogam no escuro; cartas só revelam ao bater na mesa!
+            Ordem base: <strong>3 &gt; 2 &gt; 1 (Ás) &gt; 12 (Rei) &gt; 11 (Cavalo) &gt; 10 (Sota) &gt; 7 &gt; 6 &gt; 5
+              &gt; 4</strong>.<br />
+            Escalada: <strong>Truco (3) → Seis (6) → Nove (9) → Doze (12)</strong> • <strong>Mão de 11</strong> e
+            <strong>Mão de Ferro (11×11)</strong>.
           </p>
         </div>
       </div>
@@ -717,7 +807,8 @@
   </div>
 
   <!-- MODAL: FIM DE PARTIDA -->
-  <div class="modal-backdrop" id="modal-match-end" hidden role="dialog" aria-modal="true" aria-labelledby="match-end-title">
+  <div class="modal-backdrop" id="modal-match-end" hidden role="dialog" aria-modal="true"
+    aria-labelledby="match-end-title">
     <div class="modal-card modal-compact">
       <div class="match-end-trophy" id="match-end-trophy" aria-hidden="true">🏆</div>
       <h2 id="match-end-title" class="modal-title">Vitória!</h2>
@@ -744,7 +835,6 @@
     </div>
   </div>
 
-  <!-- PeerJS para salas P2P online (funciona offline/local também) -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 
   <script src="js/constants.js"></script>
