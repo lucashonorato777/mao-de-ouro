@@ -102,7 +102,27 @@
     falta_envido: { id: 'falta_envido', label: 'Falta Envido', points: 0 }, // calculado dinamicamente
   };
 
+
+  const PLAYER_AVATARS = ['😎', '🤠', '🧔', '🎩', '🦊', '🦁', '👑', '🔥', '🃏', '🧉', '🍺', '⚡'];
+
+  const PLAYER_TITLES = [
+    { minWins: 0, title: 'Novato da Roda' },
+    { minWins: 3, title: 'Truqueiro de Boteco' },
+    { minWins: 8, title: 'Rei do 4 de Ouro' },
+    { minWins: 15, title: 'Mestre Catarinense' },
+    { minWins: 30, title: 'Lenda Mão de Ouro' },
+  ];
+
+  function getPlayerTitle(wins) {
+    let current = PLAYER_TITLES[0].title;
+    for (const t of PLAYER_TITLES) {
+      if ((wins || 0) >= t.minWins) current = t.title;
+    }
+    return current;
+  }
+
   const DEFAULT_SETTINGS = {
+    playerAvatar: '😎',
     playerName: 'Você',
     gameMode: '2v2', // '1v1' | '2v2'
     difficulty: 'medium', // 'easy' | 'medium' | 'hard'
@@ -117,7 +137,6 @@
     tallyStyle: 'matches', // 'matches' | 'beans'
     soundEnabled: true,
     enableEnvidoFlor: false,
-    playerAvatar: '😎',
   };
 
   // Perfis de bots
@@ -170,23 +189,9 @@
     DEFAULT_SETTINGS,
     BOT_PROFILES,
     BOT_QUIPS,
+    PLAYER_AVATARS,
+    PLAYER_TITLES,
+    getPlayerTitle,
     pickQuip,
   };
 })(window);
-const PLAYER_AVATARS = ['😎', '🤠', '🧔', '🎩', '🦊', '🦁', '👑', '🔥', '🃏', '🧉', '🍺', '⚡'];
-
-const PLAYER_TITLES = [
-  { minWins: 0, title: 'Novato da Roda' },
-  { minWins: 3, title: 'Truqueiro de Boteco' },
-  { minWins: 8, title: 'Rei do 4 de Ouro' },
-  { minWins: 15, title: 'Mestre Catarinense' },
-  { minWins: 30, title: 'Lenda Mão de Ouro' },
-];
-
-function getPlayerTitle(wins) {
-  let current = PLAYER_TITLES[0].title;
-  for (const t of PLAYER_TITLES) {
-    if ((wins || 0) >= t.minWins) current = t.title;
-  }
-  return current;
-}

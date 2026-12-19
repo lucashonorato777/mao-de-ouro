@@ -456,13 +456,13 @@
             toRect,
             card: cardData,
             startFaceDown: true,
-            flipToFront: p.isHuman && !isFerro,
-            isManilha: p.isHuman && !isFerro && state.hand && D.isManilhaCard(cardData, state.hand),
+            flipToFront: p.pos === 'south' && !isFerro,
+            isManilha: p.pos === 'south' && !isFerro && state.hand && D.isManilhaCard(cardData, state.hand),
             duration: flight,
             delay,
             arcHeight: 38,
             startRot: -12,
-            endRot: p.isHuman ? (r - 1) * 4 : 0,
+            endRot: p.pos === 'south' ? (r - 1) * 4 : 0,
             onDone: () => {
               if (slotEl) slotEl.classList.remove('deal-pending');
               if (Truco.Audio) Truco.Audio.playFlip();
@@ -837,9 +837,10 @@
       state.players.forEach((p) => {
         const badge = $(`badge-${p.pos}`);
         if (!badge) return;
-        badge.className = `seat-badge ${p.isHuman ? 'seat-badge-human ' : ''}team-${p.team === 0 ? 'us' : 'them'}${p.seat === activeSeat ? ' active-turn' : ''}`;
+        const isSouth = p.pos === 'south';
+        badge.className = `seat-badge ${isSouth ? 'seat-badge-human ' : ''}team-${p.team === 0 ? 'us' : 'them'}${p.seat === activeSeat ? ' active-turn' : ''}`;
         const nameEl = $(`name-${p.pos}`);
-        if (!p.isHuman && p.seat === activeSeat && state.phase === 'playing') {
+        if (!isSouth && p.seat === activeSeat && state.phase === 'playing') {
           nameEl.innerHTML = `${p.name}<span class="thinking-dots" aria-hidden="true"><span></span><span></span><span></span></span>`;
         } else {
           nameEl.textContent = p.name;
@@ -852,10 +853,10 @@
         const handEl = $(`hand-${p.pos}`);
         handEl.innerHTML = '';
 
-        if (p.isHuman) {
+        if (isSouth) {
           this._renderHumanHand(handEl, p, h, humanActions, !!opts.dealAnim);
         } else {
-          const revealPartner = h && h.revealPartnerCards && p.team === 0 && !p.isHuman;
+          const revealPartner = h && h.revealPartnerCards && p.team === 0 && !isSouth;
           if (revealPartner) {
             const peekTag = document.createElement('span');
             peekTag.className = 'partner-peek-label';

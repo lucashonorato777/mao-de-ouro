@@ -54,12 +54,8 @@
   // ---- Instância Multiplayer ----
   const mp = new Truco.MultiplayerManager({
     onLobbyRoomsChanged(rooms) { renderPublicRooms(rooms); },
-    onConnecting({ code }) {
-      showMpBanner('info', `Conectando à sala ${code}...`);
-    },
-    onError(errMsg) {
-      showMpBanner('error', errMsg);
-    },
+    onConnecting({ code }) { showMpBanner('info', `Conectando à sala ${code}...`); },
+    onError(errMsg) { showMpBanner('error', errMsg); },
     onRoomJoined(room) {
       hideMpBanners();
       openMpWaitingRoom(room);
@@ -222,22 +218,26 @@
 
   // ---- Eventos do Menu Inicial ----
   $('btn-menu-dupla').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     const p = Profile.loadProfile();
     engine.setCustomSlots(null);
     startLocalOrHostMatch(Object.assign({}, engine.settings, { gameMode: '2v2', playerName: p.name, playerAvatar: p.avatar }), false);
   });
 
   $('btn-menu-solo').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     const p = Profile.loadProfile();
     engine.setCustomSlots(null);
     startLocalOrHostMatch(Object.assign({}, engine.settings, { gameMode: '1v1', playerName: p.name, playerAvatar: p.avatar }), false);
   });
 
   $('btn-menu-settings').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     ui.showLobby(engine.settings, true);
   });
 
   $('btn-save-settings-only').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     const s = ui.readLobbySettings();
     Profile.updateIdentity(s.playerName, Profile.loadProfile().avatar);
     engine.updateSettings(s);
@@ -247,11 +247,20 @@
     refreshHomeHeader();
   });
 
-  $('btn-menu-profile').addEventListener('click', openProfileModal);
-  $('btn-home-profile-chip').addEventListener('click', openProfileModal);
+  $('btn-menu-profile').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
+    openProfileModal();
+  });
+  $('btn-home-profile-chip').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
+    openProfileModal();
+  });
   $('btn-close-profile').addEventListener('click', () => { $('modal-profile').hidden = true; });
 
-  $('btn-home-guide').addEventListener('click', () => { $('modal-guide').hidden = false; });
+  $('btn-home-guide').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
+    $('modal-guide').hidden = false;
+  });
   $('btn-close-guide').addEventListener('click', () => { $('modal-guide').hidden = true; });
   $('btn-home-sound').addEventListener('click', () => ui.cb.onToggleSound());
   $('btn-end-home').addEventListener('click', goHomeScreen);
@@ -316,6 +325,7 @@
   }
 
   $('btn-save-profile').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     const updated = Profile.updateIdentity($('prof-name-input').value, selectedProfileAvatar, $('prof-bio-input').value);
     engine.updateSettings({ playerName: updated.name, playerAvatar: updated.avatar });
     Profile.saveSettings(engine.settings);
@@ -342,6 +352,7 @@
   }
 
   $('btn-menu-multi').addEventListener('click', () => {
+    if (Audio) Audio.playButton();
     hideMpBanners();
     $('mp-waiting-view').hidden = true;
     $('mp-browser-view').hidden = false;
@@ -356,6 +367,7 @@
 
   document.querySelectorAll('.mp-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
+      if (Audio) Audio.playButton();
       hideMpBanners();
       document.querySelectorAll('.mp-tab').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
@@ -490,7 +502,7 @@
 
   $('btn-copy-room-code').addEventListener('click', () => {
     if (mp.room && navigator.clipboard) {
-      navigator.clipboard.writeText(mp.room.code).catch(() => { });
+      navigator.clipboard.writeText(mp.room.code).catch(() => {});
       $('btn-copy-room-code').textContent = 'Copiado!';
       setTimeout(() => { $('btn-copy-room-code').textContent = 'Copiar'; }, 1400);
     }
@@ -715,6 +727,15 @@
         } else {
           const isUs = payload.winner === 0;
           if (isUs) ui.flashFelt('win');
+          const winSlot = winnerPlayer ? $(`trick-slot-${winnerPlayer.pos}`) : null;
+          if (winSlot) {
+            const wr = ui.getCenterRect(winSlot);
+            ui.spawnRing(wr.cx, wr.cy, 'gold');
+            ui.spawnSparks(wr.cx, wr.cy, 12, ['#fef08a', '#f59e0b', '#ffffff']);
+          }
+          if (payload.roundIndex === 0 && winnerPlayer && !winnerPlayer.isHuman) {
+            ui.showBubble(winnerPlayer.pos, C.pickQuip('winTrick1'), false, Math.round(1900 * m));
+          }
           ui.showCallout(isUs ? 'VAZA NOSSA!' : 'VAZA DELES', `${winnerPlayer ? winnerPlayer.name : ''} • ${payload.reasonDetail || ''}`, isUs ? 'gold' : 'info', Math.round(1450 * m));
         }
       }, token);
@@ -739,10 +760,13 @@
 
     if (type === 'hand_ended') {
       renderNow();
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
       if (payload.reason === 'tricks') {
         if (payload.winnerTeam === 0) {
           Audio.playWinChime(payload.points >= 3);
           ui.flashFelt('win');
+          ui.spawnSparks(cx, cy, 24, ['#fde68a', '#38bdf8', '#ffffff', '#34d399']);
           ui.showCallout('MÃO NOSSA!', `+${payload.points} tento(s)`, 'gold', Math.round(1950 * m));
         } else {
           Audio.playLoseTone();
@@ -750,6 +774,7 @@
         }
       } else if (payload.reason === 'triple_tie') {
         Audio.playTie();
+        ui.flashFelt('tie');
         ui.showCallout('EMPATE TRIPLO!', 'Ninguém pontuou', 'info', Math.round(1950 * m));
       }
       schedule(Math.round(2350 * m), () => engine.startHand(), token);
@@ -774,8 +799,13 @@
       });
       refreshHomeHeader();
 
-      if (won) { Audio.playWinChime(true); ui.flashFelt('gold'); }
-      else Audio.playLoseTone();
+      if (won) {
+        Audio.playWinChime(true);
+        ui.flashFelt('gold');
+        ui.spawnSparks(window.innerWidth / 2, window.innerHeight / 2, 32, ['#fde68a', '#38bdf8', '#34d399', '#ffffff']);
+      } else {
+        Audio.playLoseTone();
+      }
       schedule(Math.round(1150 * m), () => ui.showMatchEnd(payload, engine.settings), token);
     }
   }
@@ -822,6 +852,37 @@
       else if (decision.type === 'play') engine.playCard(curr.seat, decision.cardIndex, decision.isHidden);
     }
   }
+
+  // Atalhos de teclado práticos (1-3 jogar carta, T truco, Esc fechar painéis)
+  document.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.key === 'Escape') {
+      if (!$('history-drawer').hidden) $('history-drawer').hidden = true;
+      if (!$('ingame-chat-drawer').hidden) $('ingame-chat-drawer').hidden = true;
+      return;
+    }
+    if (!$('home-screen').hidden) return;
+    if (!$('modal-lobby').hidden || !$('modal-match-end').hidden || !$('modal-multiplayer').hidden) return;
+
+    const acts = engine.getAvailableActions(0);
+    if (e.key === '1' || e.key === '2' || e.key === '3') {
+      if (acts.canPlayCard && mp.mode !== 'client') {
+        const idx = parseInt(e.key, 10) - 1;
+        const handEl = $('hand-south');
+        const slot = handEl && handEl.querySelectorAll('.card-slot')[idx];
+        if (idx < engine.state.players[0].hand.length) {
+          if (slot) ui.lastHumanCardRect = ui.getCenterRect(slot);
+          const hide = ui.hideMode && acts.canHideCard;
+          ui.hideMode = false;
+          engine.playCard(0, idx, hide);
+        }
+      }
+    } else if (e.key.toLowerCase() === 't' && acts.canCallTruco && mp.mode !== 'client') {
+      Audio.playButton();
+      engine.callTruco(0);
+    }
+  });
 
   // Inicialização no Menu Inicial Mão de Ouro
   syncSoundIcons(engine.settings.soundEnabled);

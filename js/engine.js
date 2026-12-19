@@ -9,7 +9,7 @@
 
   class GameEngine {
     constructor(onEvent) {
-      this.onEvent = typeof onEvent === 'function' ? onEvent : () => { };
+      this.onEvent = typeof onEvent === 'function' ? onEvent : () => {};
       this.settings = Object.assign({}, C.DEFAULT_SETTINGS);
       this.quedas = [0, 0];
       this.sessionToken = 0;
@@ -196,13 +196,13 @@
       const handTag = isMaoDeFerro
         ? 'MÃO DE FERRO (no escuro!)'
         : isBothAt11
-          ? `Decisão ${threshold} × ${threshold} (sem truco)`
-          : isMaoDe11
-            ? `Mão de 11 (${mao11Team === 0 ? 'Nós' : 'Eles'})`
-            : `Mão #${s.handNumber}`;
+        ? `Decisão ${threshold} × ${threshold} (sem truco)`
+        : isMaoDe11
+        ? `Mão de 11 (${mao11Team === 0 ? 'Nós' : 'Eles'})`
+        : `Mão #${s.handNumber}`;
       this._log(
         `${handTag} — Mão: ${s.players[maoSeat].name}` +
-        (vira ? ` • Vira: ${D.getCardLabel(vira)} (Manilha: ${D.getManilhaLabel(s.hand)})` : ' • Manilhas Fixas'),
+          (vira ? ` • Vira: ${D.getCardLabel(vira)} (Manilha: ${D.getManilhaLabel(s.hand)})` : ' • Manilhas Fixas'),
         'info'
       );
 
@@ -223,7 +223,8 @@
       if (!s.hand || s.phase !== 'dealing') return;
       if (s.hand.isMaoDe11) {
         s.phase = 'mao11_decision';
-        const deciderSeat = s.hand.mao11Team === 0 ? 0 : s.players.find((p) => p.team === 1).seat;
+        const teamHumans = s.players.filter((p) => p.team === s.hand.mao11Team && p.isHuman);
+        const deciderSeat = teamHumans.length > 0 ? teamHumans[0].seat : s.players.find((p) => p.team === s.hand.mao11Team).seat;
         s.hand.mao11DeciderSeat = deciderSeat;
         this._emit('phase_changed', { phase: s.phase, deciderSeat });
       } else {
