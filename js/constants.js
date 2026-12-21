@@ -95,6 +95,7 @@
     tripleTieRule: 'nobody',
     tallyStyle: 'matches',
     soundEnabled: true,
+    musicEnabled: true,
     enableEnvidoFlor: false,
   };
 

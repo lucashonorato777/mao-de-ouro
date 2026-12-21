@@ -20,6 +20,8 @@
     }
 
     _bindStaticEvents() {
+      const musicBtn = $('btn-music');
+      if (musicBtn) musicBtn.addEventListener('click', () => { if (this.cb.onToggleMusic) this.cb.onToggleMusic(); });
       $('btn-sound').addEventListener('click', () => { if (this.cb.onToggleSound) this.cb.onToggleSound(); });
       $('btn-history').addEventListener('click', () => { const d = $('history-drawer'); d.hidden = !d.hidden; });
       $('btn-close-history').addEventListener('click', () => { $('history-drawer').hidden = true; });
@@ -148,6 +150,7 @@
       this._setSegValue('tripleTieRule', settings.tripleTieRule);
       this._setSegValue('tallyStyle', settings.tallyStyle);
       $('opt-sound').checked = !!settings.soundEnabled;
+      if ($('opt-music')) $('opt-music').checked = settings.musicEnabled !== false;
       $('opt-envido').checked = !!settings.enableEnvidoFlor;
       this._syncLobbyDependentFields();
     }
@@ -170,6 +173,7 @@
         tripleTieRule: this._getSegValue('tripleTieRule') || 'nobody',
         tallyStyle: this._getSegValue('tallyStyle') || 'matches',
         soundEnabled: $('opt-sound').checked,
+        musicEnabled: $('opt-music') ? $('opt-music').checked : true,
         enableEnvidoFlor: $('opt-envido').checked,
       };
     }
@@ -184,6 +188,16 @@
     updateSoundButton(enabled) {
       $('icon-sound').textContent = enabled ? '🔊' : '🔇';
       $('btn-sound').classList.toggle('muted', !enabled);
+    }
+
+    updateMusicButton(enabled) {
+      const icon = $('icon-music');
+      const btn = $('btn-music');
+      if (icon) icon.textContent = enabled ? '🎵' : '🔇';
+      if (btn) {
+        btn.classList.toggle('muted', !enabled);
+        btn.classList.toggle('music-on', !!enabled);
+      }
     }
 
     showMatchEnd(payload, settings, mpCtx = {}) {

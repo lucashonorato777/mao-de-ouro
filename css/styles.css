@@ -4763,6 +4763,166 @@ body {
   }
 }
 
+/* =========================================================================
+   Background Animado da Home Screen (Cartas Espanholas, Naipes & Poeira Dourada)
+   ========================================================================= */
+.home-bg-anim {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  perspective: 1000px;
+}
+
+.bg-float-card {
+  position: absolute;
+  left: var(--x, 12%);
+  top: 108%;
+  width: var(--w, 72px);
+  height: calc(var(--w, 72px) * 1.48);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bgCardDrift var(--dur, 26s) linear var(--delay, 0s) infinite;
+}
+
+.bg-float-card .bg-card-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.55);
+  animation: bgCardSway var(--sway-dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+.bg-float-card .sp-card {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 9px;
+}
+
+.bg-float-card.layer-far {
+  filter: blur(2.2px) saturate(0.8);
+  --peak-op: 0.14;
+}
+
+.bg-float-card.layer-mid {
+  filter: blur(0.6px) saturate(0.92);
+  --peak-op: 0.22;
+}
+
+.bg-float-card.layer-near {
+  filter: drop-shadow(0 0 18px rgba(242, 207, 120, 0.2));
+  --peak-op: 0.28;
+}
+
+.bg-float-card.is-hero-4ouro .bg-card-inner {
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.45), 0 18px 34px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes bgCardDrift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -14deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--peak-op, 0.2);
+  }
+  88% {
+    opacity: var(--peak-op, 0.2);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 28px), -126vh, 0) rotate(var(--r1, 22deg));
+    opacity: 0;
+  }
+}
+
+@keyframes bgCardSway {
+  from {
+    transform: translateX(-14px) rotateY(-14deg) rotateX(6deg);
+  }
+  to {
+    transform: translateX(14px) rotateY(14deg) rotateX(-6deg);
+  }
+}
+
+.bg-float-suit {
+  position: absolute;
+  left: var(--x, 50%);
+  top: 106%;
+  font-size: var(--sz, 22px);
+  color: var(--col, rgba(242, 207, 120, 0.4));
+  text-shadow: 0 0 14px rgba(242, 207, 120, 0.3);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: bgSuitRise var(--dur, 18s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes bgSuitRise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: var(--peak-op, 0.28);
+  }
+  85% {
+    opacity: var(--peak-op, 0.22);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 20px), -118vh, 0) scale(1.12) rotate(var(--r1, 45deg));
+    opacity: 0;
+  }
+}
+
+.bg-gold-mote {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--sz, 4px);
+  height: var(--sz, 4px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbeb 0%, #f59e0b 55%, transparent 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+  opacity: 0;
+  animation: bgMoteTwinkle var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes bgMoteTwinkle {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6);
+  }
+  50% {
+    opacity: 0.65;
+    transform: translateY(-16px) scale(1.2);
+  }
+}
+
+.home-pill-btn.muted {
+  opacity: 0.58;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.home-pill-btn.music-on {
+  border-color: rgba(110, 231, 183, 0.55);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.2);
+}
+
+.icon-btn.music-on {
+  border-color: rgba(110, 231, 183, 0.55);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-float-card,
+  .bg-float-card .bg-card-inner,
+  .bg-float-suit,
+  .bg-gold-mote,
+  .home-bg-glow {
+    animation: none !important;
+  }
+}
+
 [hidden] {
   display: none !important;
 }

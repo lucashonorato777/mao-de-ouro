@@ -72,6 +72,7 @@
   if (savedSettings) engine.updateSettings(savedSettings);
   engine.updateSettings({ playerName: initialProfile.name, playerAvatar: initialProfile.avatar });
   Audio.setEnabled(engine.settings.soundEnabled);
+  Audio.setMusicEnabled(engine.settings.musicEnabled !== false);
 
   function speedMult() {
     return engine && engine.settings.animSpeed === 'fast' ? 0.52 : 1.0;
@@ -441,6 +442,14 @@
       Profile.saveSettings(engine.settings);
       syncSoundIcons(next);
     },
+    onToggleMusic() {
+      const next = !Audio.isMusicEnabled();
+      Audio.setMusicEnabled(next);
+      engine.updateSettings({ musicEnabled: next });
+      Profile.saveSettings(engine.settings);
+      syncMusicIcons(next);
+      showToast(next ? 'Música de boteco ligada!' : 'Música de fundo pausada.', next ? 'emerald' : 'gold', next ? '🎵' : '🔇', 1800);
+    },
     onPlayCard(cardIndex, isHidden) {
       if (mp.mode === 'client') mp.sendClientAction({ kind: 'play', cardIndex, isHidden });
       else engine.playCard(getLocalSeat(), cardIndex, isHidden);
@@ -483,7 +492,20 @@
   function syncSoundIcons(on) {
     ui.updateSoundButton(on);
     const hIcon = $('home-sound-icon');
+    const hBtn = $('btn-home-sound');
     if (hIcon) hIcon.textContent = on ? '🔊' : '🔇';
+    if (hBtn) hBtn.classList.toggle('muted', !on);
+  }
+
+  function syncMusicIcons(on) {
+    ui.updateMusicButton(on);
+    const hIcon = $('home-music-icon');
+    const hBtn = $('btn-home-music');
+    if (hIcon) hIcon.textContent = on ? '🎵' : '🔇';
+    if (hBtn) {
+      hBtn.classList.toggle('muted', !on);
+      hBtn.classList.toggle('music-on', !!on);
+    }
   }
 
   function enterTableScreen(isMultiplayer) {
@@ -516,7 +538,9 @@
     ui.clearBubbles();
     Audio.ensureContext();
     Audio.setEnabled(settings.soundEnabled);
+    Audio.setMusicEnabled(settings.musicEnabled !== false);
     syncSoundIcons(settings.soundEnabled);
+    syncMusicIcons(settings.musicEnabled !== false);
     enterTableScreen(isOnline);
     engine.startMatch(settings);
   }
@@ -564,7 +588,10 @@
     Profile.updateIdentity(s.playerName, Profile.loadProfile().avatar);
     engine.updateSettings(s);
     Profile.saveSettings(engine.settings);
+    Audio.setEnabled(s.soundEnabled);
+    Audio.setMusicEnabled(s.musicEnabled !== false);
     syncSoundIcons(s.soundEnabled);
+    syncMusicIcons(s.musicEnabled !== false);
     $('modal-lobby').hidden = true;
     refreshHomeHeader();
     showToast('Regras da mesa salvas!', 'gold', '⚙️');
@@ -577,6 +604,7 @@
   $('btn-home-guide').addEventListener('click', () => { if (Audio) Audio.playButton(); $('modal-guide').hidden = false; });
   $('btn-close-guide').addEventListener('click', () => { $('modal-guide').hidden = true; });
   $('btn-home-sound').addEventListener('click', () => ui.cb.onToggleSound());
+  if ($('btn-home-music')) $('btn-home-music').addEventListener('click', () => ui.cb.onToggleMusic());
   $('btn-end-home').addEventListener('click', goHomeScreen);
 
   function openProfileModal() {
@@ -1613,11 +1641,109 @@
     }
   });
 
+  // ---- Background Animado da Home Screen (Cartas Espanholas + Naipes + Poeira Dourada) ----
+  function initHomeBackgroundAnimation() {
+    const container = $('home-bg-anim');
+    const SVG = Truco.CardsSVG;
+    if (!container || !SVG) return;
+    container.innerHTML = '';
+
+    // Cartas distribuídas principalmente nas laterais com camadas de profundidade (parallax)
+    const floatingCards = [
+      { card: { rank: 4, suit: 'ouros' }, x: 6, w: 78, dur: 25, delay: -4, r0: -18, r1: 16, dx: 24, layer: 'layer-near', hero4: true },
+      { card: { rank: 1, suit: 'espadas' }, x: 88, w: 80, dur: 28, delay: -12, r0: 14, r1: -20, dx: -26, layer: 'layer-near' },
+      { card: { rank: 1, suit: 'bastos' }, x: 15, w: 68, dur: 31, delay: -19, r0: -10, r1: 24, dx: 18, layer: 'layer-mid' },
+      { card: { rank: 7, suit: 'ouros' }, x: 80, w: 70, dur: 27, delay: -2, r0: 18, r1: -14, dx: -20, layer: 'layer-mid' },
+      { card: null, faceDown: true, x: 3, w: 62, dur: 34, delay: -26, r0: -22, r1: 12, dx: 30, layer: 'layer-far' },
+      { card: { rank: 12, suit: 'ouros' }, x: 92, w: 66, dur: 32, delay: -21, r0: 12, r1: -24, dx: -22, layer: 'layer-mid' },
+      { card: { rank: 3, suit: 'copas' }, x: 22, w: 58, dur: 36, delay: -9, r0: -15, r1: 19, dx: 14, layer: 'layer-far' },
+      { card: { rank: 11, suit: 'espadas' }, x: 74, w: 60, dur: 35, delay: -16, r0: 16, r1: -18, dx: -16, layer: 'layer-far' },
+      { card: null, faceDown: true, x: 84, w: 62, dur: 29, delay: -7, r0: -12, r1: 20, dx: -24, layer: 'layer-mid' },
+      { card: { rank: 7, suit: 'espadas' }, x: 10, w: 64, dur: 30, delay: -15, r0: 10, r1: -16, dx: 22, layer: 'layer-mid' },
+      { card: { rank: 10, suit: 'copas' }, x: 36, w: 54, dur: 40, delay: -24, r0: -8, r1: 14, dx: 12, layer: 'layer-far' },
+      { card: { rank: 2, suit: 'bastos' }, x: 62, w: 54, dur: 39, delay: -11, r0: 12, r1: -10, dx: -14, layer: 'layer-far' },
+    ];
+
+    floatingCards.forEach((cfg, i) => {
+      const wrap = document.createElement('div');
+      wrap.className = `bg-float-card ${cfg.layer}${cfg.hero4 ? ' is-hero-4ouro' : ''}`;
+      wrap.style.setProperty('--x', `${cfg.x}%`);
+      wrap.style.setProperty('--w', `${cfg.w}px`);
+      wrap.style.setProperty('--dur', `${cfg.dur}s`);
+      wrap.style.setProperty('--delay', `${cfg.delay}s`);
+      wrap.style.setProperty('--r0', `${cfg.r0}deg`);
+      wrap.style.setProperty('--r1', `${cfg.r1}deg`);
+      wrap.style.setProperty('--drift-x', `${cfg.dx}px`);
+      wrap.style.setProperty('--sway-dur', `${6 + (i % 4) * 1.4}s`);
+
+      const inner = document.createElement('div');
+      inner.className = 'bg-card-inner';
+      inner.appendChild(
+        SVG.createCardElement(cfg.faceDown ? null : cfg.card, {
+          faceDown: !!cfg.faceDown,
+          size: 'sm',
+          isManilha: !!cfg.hero4,
+        })
+      );
+      wrap.appendChild(inner);
+      container.appendChild(wrap);
+    });
+
+    // Naipes flutuantes sutis (Ouros, Copas, Espadas, Bastos, Estrela)
+    const suits = [
+      { sym: '♦', col: 'rgba(251, 191, 36, 0.42)', x: 8, sz: 22, dur: 20, delay: -3 },
+      { sym: '♠', col: 'rgba(148, 197, 255, 0.3)', x: 18, sz: 19, dur: 24, delay: -11 },
+      { sym: '♥', col: 'rgba(251, 113, 133, 0.35)', x: 29, sz: 17, dur: 22, delay: -7 },
+      { sym: '♣', col: 'rgba(110, 231, 183, 0.34)', x: 71, sz: 20, dur: 23, delay: -14 },
+      { sym: '♦', col: 'rgba(251, 191, 36, 0.44)', x: 83, sz: 24, dur: 19, delay: -5 },
+      { sym: '✦', col: 'rgba(254, 240, 138, 0.42)', x: 93, sz: 18, dur: 21, delay: -16 },
+      { sym: '♥', col: 'rgba(251, 113, 133, 0.32)', x: 46, sz: 15, dur: 27, delay: -18 },
+      { sym: '♣', col: 'rgba(110, 231, 183, 0.3)', x: 56, sz: 16, dur: 25, delay: -9 },
+    ];
+
+    suits.forEach((s) => {
+      const el = document.createElement('span');
+      el.className = 'bg-float-suit';
+      el.textContent = s.sym;
+      el.style.setProperty('--x', `${s.x}%`);
+      el.style.setProperty('--sz', `${s.sz}px`);
+      el.style.setProperty('--col', s.col);
+      el.style.setProperty('--dur', `${s.dur}s`);
+      el.style.setProperty('--delay', `${s.delay}s`);
+      el.style.setProperty('--drift-x', `${(s.x > 50 ? -1 : 1) * 18}px`);
+      el.style.setProperty('--r1', `${(s.x > 50 ? -1 : 1) * 55}deg`);
+      container.appendChild(el);
+    });
+
+    // Poeira dourada brilhando na luz da mesa
+    for (let i = 0; i < 14; i++) {
+      const mote = document.createElement('span');
+      mote.className = 'bg-gold-mote';
+      mote.style.setProperty('--x', `${6 + ((i * 7.1) % 88)}%`);
+      mote.style.setProperty('--y', `${12 + ((i * 19.3) % 78)}%`);
+      mote.style.setProperty('--sz', `${3 + (i % 3)}px`);
+      mote.style.setProperty('--dur', `${4.5 + (i % 4) * 1.4}s`);
+      mote.style.setProperty('--delay', `${-(i * 0.9)}s`);
+      container.appendChild(mote);
+    }
+  }
+
+  // Inicia música automaticamente no primeiro clique/toque/tecla do usuário (política de autoplay dos navegadores)
+  function unlockAudioOnFirstGesture() {
+    if (Audio.isMusicEnabled()) Audio.startMusic();
+    document.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+    document.removeEventListener('keydown', unlockAudioOnFirstGesture);
+  }
+  document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { passive: true });
+  document.addEventListener('keydown', unlockAudioOnFirstGesture, { passive: true });
+
   window.addEventListener('beforeunload', () => {
     if (mp.mode !== 'offline') mp.leaveRoom();
   });
 
+  initHomeBackgroundAnimation();
   syncSoundIcons(engine.settings.soundEnabled);
+  syncMusicIcons(engine.settings.musicEnabled !== false);
   refreshHomeHeader();
   renderNow();
 })();

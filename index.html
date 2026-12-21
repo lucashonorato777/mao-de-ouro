@@ -23,6 +23,7 @@
   <!-- MENU INICIAL COMPLETO (HOME SCREEN — MÃO DE OURO) -->
   <section id="home-screen" class="home-screen" aria-label="Menu Inicial Mão de Ouro">
     <div class="home-bg-glow" aria-hidden="true"></div>
+    <div class="home-bg-anim" id="home-bg-anim" aria-hidden="true"></div>
 
     <div class="home-topbar">
       <button type="button" class="profile-chip-btn" id="btn-home-profile-chip" title="Abrir Perfil e Estatísticas">
@@ -37,7 +38,10 @@
         <button type="button" class="home-pill-btn" id="btn-home-guide" title="Guia de Regras Catarinenses">
           📖 Regras SC
         </button>
-        <button type="button" class="home-pill-btn" id="btn-home-sound" title="Alternar Som">
+        <button type="button" class="home-pill-btn" id="btn-home-music" title="Alternar Música de Fundo">
+          <span id="home-music-icon">🎵</span> Música
+        </button>
+        <button type="button" class="home-pill-btn" id="btn-home-sound" title="Alternar Efeitos Sonoros">
           <span id="home-sound-icon">🔊</span> Som
         </button>
       </div>
@@ -157,6 +161,9 @@
         <button id="btn-table-chat" class="icon-btn" type="button" hidden title="Chat da Sala"
           aria-label="Abrir chat da sala">
           <span>💬</span>
+        </button>
+        <button id="btn-music" class="icon-btn" type="button" title="Música de fundo (ligada/desligada)" aria-label="Alternar música de fundo">
+          <span id="icon-music">🎵</span>
         </button>
         <button id="btn-sound" class="icon-btn" type="button" title="Som (ligado/desligado)" aria-label="Alternar som">
           <span id="icon-sound">🔊</span>
@@ -558,6 +565,19 @@
             </div>
             <label class="switch">
               <input type="checkbox" id="opt-sound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="setting-block setting-full">
+          <div class="toggle-row compact">
+            <div>
+              <span class="setting-label">Música de Fundo (Violão de Boteco)</span>
+              <p class="setting-hint">Trilha suave de bossa e violão acústico que toca enquanto você joga</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-music" checked />
               <span class="slider"></span>
             </label>
           </div>
