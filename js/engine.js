@@ -16,8 +16,30 @@
       this.settings = Object.assign({}, C.DEFAULT_SETTINGS);
       this.quedas = [0, 0];
       this.sessionToken = 0;
-      this.stats = { handsPlayed: 0, handsWonUs: 0, trucosWonUs: 0, fourOuroUsed: 0 };
+      this.stats = this._createEmptyStats();
       this.state = this._createEmptyState();
+    }
+
+    _createEmptyStats() {
+      return {
+        handsPlayed: 0,
+        handsWonUs: 0,
+        trucosWonUs: 0,
+        fourOuroUsed: 0,
+        handsWonByTeam: [0, 0],
+        trucosWonByTeam: [0, 0],
+        fourOuroByTeam: [0, 0],
+      };
+    }
+
+    getTeamStats(team) {
+      const t = team === 1 ? 1 : 0;
+      return {
+        handsPlayed: this.stats.handsPlayed,
+        handsWonUs: this.stats.handsWonByTeam[t] || 0,
+        trucosWonUs: this.stats.trucosWonByTeam[t] || 0,
+        fourOuroUsed: this.stats.fourOuroByTeam[t] || 0,
+      };
     }
 
     _createEmptyState() {
@@ -67,10 +89,12 @@
           players.push({
             seat: i, team, pos: posMap[i],
             name: sl.name || `Jogador ${i + 1}`,
-            role: sl.role || (team === 0 ? 'Nós' : 'Adversário'),
-            avatar: sl.avatar || '🤠',
+            role: sl.role || (team === 0 ? 'Time A' : 'Time B'),
+            avatar: sl.avatar || '🧌',
             isHuman: !!sl.isHuman,
             isRemoteHuman: !!sl.isRemoteHuman,
+            botProfileId: sl.botProfileId || null,
+            connected: sl.connected !== undefined ? !!sl.connected : !!sl.isHuman,
             hand: [], playedCount: 0,
           });
         }
@@ -78,24 +102,41 @@
       }
 
       if (this.settings.gameMode === '1v1') {
+        const [opp] = C.pickMemeBots(1, [], true);
         return [
-          { seat: 0, team: 0, pos: 'south', name, role: 'Você', avatar, isHuman: true, hand: [], playedCount: 0 },
-          { seat: 1, team: 1, pos: 'north', name: C.BOT_PROFILES.soloOpp.name, role: 'Adversário', avatar: C.BOT_PROFILES.soloOpp.avatar, isHuman: false, hand: [], playedCount: 0 },
+          { seat: 0, team: 0, pos: 'south', name, role: 'Você', avatar, isHuman: true, botProfileId: null, connected: true, hand: [], playedCount: 0 },
+          { seat: 1, team: 1, pos: 'north', name: opp.name, role: 'Adversário', avatar: opp.avatar, isHuman: false, botProfileId: opp.id, connected: false, hand: [], playedCount: 0 },
         ];
       }
+      const [botEast, botPartner, botWest] = C.pickMemeBots(3, [], true);
       return [
-        { seat: 0, team: 0, pos: 'south', name, role: 'Você (Nós)', avatar, isHuman: true, hand: [], playedCount: 0 },
-        { seat: 1, team: 1, pos: 'east', name: C.BOT_PROFILES.east.name, role: 'Adversário', avatar: C.BOT_PROFILES.east.avatar, isHuman: false, hand: [], playedCount: 0 },
-        { seat: 2, team: 0, pos: 'north', name: C.BOT_PROFILES.partner.name, role: 'Parceiro', avatar: C.BOT_PROFILES.partner.avatar, isHuman: false, hand: [], playedCount: 0 },
-        { seat: 3, team: 1, pos: 'west', name: C.BOT_PROFILES.west.name, role: 'Adversário', avatar: C.BOT_PROFILES.west.avatar, isHuman: false, hand: [], playedCount: 0 },
+        { seat: 0, team: 0, pos: 'south', name, role: 'Você (Nós)', avatar, isHuman: true, botProfileId: null, connected: true, hand: [], playedCount: 0 },
+        { seat: 1, team: 1, pos: 'east', name: botEast.name, role: 'Adversário', avatar: botEast.avatar, isHuman: false, botProfileId: botEast.id, connected: false, hand: [], playedCount: 0 },
+        { seat: 2, team: 0, pos: 'north', name: botPartner.name, role: 'Parceiro', avatar: botPartner.avatar, isHuman: false, botProfileId: botPartner.id, connected: false, hand: [], playedCount: 0 },
+        { seat: 3, team: 1, pos: 'west', name: botWest.name, role: 'Adversário', avatar: botWest.avatar, isHuman: false, botProfileId: botWest.id, connected: false, hand: [], playedCount: 0 },
       ];
+    }
+
+    replacePlayerWithBot(seat, botProfile) {
+      const p = this.state && this.state.players && this.state.players[seat];
+      if (!p || !botProfile) return false;
+      const oldName = p.name;
+      p.isHuman = false;
+      p.isRemoteHuman = false;
+      p.connected = false;
+      p.name = botProfile.name;
+      p.avatar = botProfile.avatar;
+      p.botProfileId = botProfile.id;
+      this._log(`${oldName} saiu da mesa — ${botProfile.name} assumiu a cadeira!`, 'special');
+      this._emit('player_replaced_by_bot', { seat, oldName, botProfile });
+      return true;
     }
 
     startMatch(newSettings) {
       if (newSettings) this.updateSettings(newSettings);
       this.sessionToken++;
       const players = this._buildPlayers();
-      this.stats = { handsPlayed: 0, handsWonUs: 0, trucosWonUs: 0, fourOuroUsed: 0 };
+      this.stats = this._createEmptyStats();
 
       this.state = {
         phase: 'dealing',
@@ -296,12 +337,13 @@
         firstCardPlayed: false,
       });
 
+      const teamLabel = (t) => (Array.isArray(this.customSlots) ? (t === 0 ? 'Time A' : 'Time B') : (t === 0 ? 'Nós' : 'Eles'));
       const handTag = isMaoDeFerro
         ? 'MÃO DE FERRO (no escuro!)'
         : isBothAt11
           ? `Decisão ${threshold} × ${threshold} (sem truco)`
           : isMaoDe11
-            ? `Mão de 11 (${mao11Team === 0 ? 'Nós' : 'Eles'})`
+            ? `Mão de 11 (${teamLabel(mao11Team)})`
             : `Mão #${s.handNumber}`;
 
       this._log(
@@ -378,7 +420,7 @@
     respondMao11(team, play) {
       const s = this.state;
       if (s.phase !== 'mao11_decision' || !s.hand || s.hand.mao11Team !== team) return false;
-      const pName = team === 0 ? 'Nós' : 'Eles';
+      const pName = Array.isArray(this.customSlots) ? (team === 0 ? 'Time A' : 'Time B') : (team === 0 ? 'Nós' : 'Eles');
       if (play) {
         s.hand.stake = 3;
         s.phase = 'playing';
@@ -542,6 +584,7 @@
       h.vira = newVira;
       h.manilhaRank = D.getManilhaRankFromVira(newVira);
       h.fourOuroUsed = true;
+      this.stats.fourOuroByTeam[p.team] = (this.stats.fourOuroByTeam[p.team] || 0) + 1;
       if (p.team === 0) this.stats.fourOuroUsed++;
 
       const desc =
@@ -606,7 +649,8 @@
       s.phase = 'awaiting_bet';
       this._syncPartnerPeekState();
 
-      const peekNote = targetTeam === 0 && s.players.length === 4 && this.settings.enableTrucoPartnerPeek !== false && !h.isMaoDeFerro
+      const targetHasHuman = s.players.some((pl) => pl.team === targetTeam && pl.isHuman);
+      const peekNote = targetHasHuman && s.players.length === 4 && this.settings.enableTrucoPartnerPeek !== false && !h.isMaoDeFerro
         ? ' (Cartas da dupla abertas p/ consulta!)'
         : '';
       this._log(`${caller.name} pediu ${nextStep.name.toUpperCase()} (${nextStep.value} tentos)!${peekNote}`, 'bet');
@@ -642,7 +686,10 @@
         const pts = pb.previousStake;
         h.pendingBet = null;
         this._syncPartnerPeekState();
-        this._log(`${responder.name} correu! ${winnerTeam === 0 ? 'Nós ganhamos' : 'Eles ganharam'} ${pts} tento(s).`, 'bet');
+        const winLabel = Array.isArray(this.customSlots)
+          ? (winnerTeam === 0 ? 'Time A ganhou' : 'Time B ganhou')
+          : (winnerTeam === 0 ? 'Nós ganhamos' : 'Eles ganharam');
+        this._log(`${responder.name} correu! ${winLabel} ${pts} tento(s).`, 'bet');
         this._emit('bet_folded', { seat, winnerTeam, points: pts });
         this._finishHand(winnerTeam, pts, 'fold');
         return true;
@@ -815,9 +862,11 @@
 
     _pickResponderSeat(callerSeat, targetTeam) {
       const s = this.state;
-      const human = s.players.find((p) => p.isHuman && p.team === targetTeam);
-      if (human) return human.seat;
       const n = s.players.length;
+      for (let i = 1; i <= n; i++) {
+        const seat = (callerSeat + i) % n;
+        if (s.players[seat].team === targetTeam && s.players[seat].isHuman) return seat;
+      }
       for (let i = 1; i <= n; i++) {
         const seat = (callerSeat + i) % n;
         if (s.players[seat].team === targetTeam) return seat;
@@ -859,7 +908,7 @@
       h.pendingNextStarter = nextStarter;
 
       const rLabel = `${h.roundIndex + 1}ª rodada`;
-      if (winner === 'tie') this._log(`${rLabel} EMPATOU (cangou)! (${reasonDetail})`, 'tie');
+      if (winner === 'tie') this._log(`${rLabel} EMPACHOU! (${reasonDetail})`, 'tie');
       else this._log(`${rLabel}: ${s.players[winnerSeat].name} venceu com ${reasonDetail}.`, winner === 0 ? 'win-us' : 'win-them');
 
       s.phase = 'trick_end';
@@ -909,6 +958,12 @@
         s.hand.revealPartnerReason = null;
       }
       this.stats.handsPlayed++;
+      if (winnerTeam === 0 || winnerTeam === 1) {
+        this.stats.handsWonByTeam[winnerTeam] = (this.stats.handsWonByTeam[winnerTeam] || 0) + 1;
+        if (points >= 3 && reason === 'tricks') {
+          this.stats.trucosWonByTeam[winnerTeam] = (this.stats.trucosWonByTeam[winnerTeam] || 0) + 1;
+        }
+      }
       if (winnerTeam === 0) {
         this.stats.handsWonUs++;
         if (points >= 3 && reason === 'tricks') this.stats.trucosWonUs++;
@@ -917,10 +972,13 @@
       if (winnerTeam !== null && points > 0) {
         s.scores[winnerTeam] = Math.min(this.settings.targetScore, s.scores[winnerTeam] + points);
         s.lastWinnerTeam = winnerTeam;
-        this._log(`Fim da mão: ${winnerTeam === 0 ? 'NÓS' : 'ELES'} +${points} tento(s)!`, winnerTeam === 0 ? 'win-us' : 'win-them');
+        const winLbl = Array.isArray(this.customSlots)
+          ? (winnerTeam === 0 ? 'TIME A' : 'TIME B')
+          : (winnerTeam === 0 ? 'NÓS' : 'ELES');
+        this._log(`Fim da mão: ${winLbl} +${points} tento(s)!`, winnerTeam === 0 ? 'win-us' : 'win-them');
       } else {
         s.lastWinnerTeam = null;
-        this._log(`Empate nas 3 rodadas — ninguém pontuou.`, 'tie');
+        this._log(`Empachou nas 3 rodadas — ninguém pontuou.`, 'tie');
       }
 
       this._emit('score_updated', { team: winnerTeam, points, reason });

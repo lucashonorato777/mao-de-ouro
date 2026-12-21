@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mão de Ouro — Constantes, Sinais de Mesa, Perfis e Configurações
+   Mão de Ouro — Constantes, Sinais de Mesa, Bots Memes 2026 e Configurações
    ========================================================================= */
 (function (root) {
   const Truco = (root.Truco = root.Truco || {});
@@ -59,7 +59,7 @@
     { id: 'truca', emoji: '🫡', name: 'Queixada', meaning: 'Pode Trucar / Garanto!', gesture: '🫡 Deu uma queixada pra mesa!' },
   ];
 
-  const PLAYER_AVATARS = ['😎', '🤠', '🧔', '🎩', '🦊', '🦁', '👑', '🔥', '🃏', '🧉', '🍺', '⚡'];
+  const PLAYER_AVATARS = ['😎', '🧌', '🤠', '🧔', '🎩', '🦊', '🦁', '👑', '🔥', '🃏', '🧉', '🍺', '🗿', '⚡'];
 
   const PLAYER_TITLES = [
     { minWins: 0, title: 'Novato da Roda' },
@@ -98,11 +98,229 @@
     enableEnvidoFlor: false,
   };
 
+  // Pool de Bots Temáticos (Memes BR atualizados até 2026, com Sherex em destaque!)
+  const MEME_BOT_POOL = [
+    {
+      id: 'sherex',
+      name: 'Sherex',
+      avatar: '🧌',
+      featured: true,
+      quips: {
+        truco: ['TRUCO DO PÂNTANO!', 'SAI DO MEU PÂNTANO! TRUCO!', 'FAZ O URRO: TRUCO! 🧌'],
+        seis: ['SEIS CAMADAS DE CEBOLA!', 'FAZ O URRO MAIS ALTO: SEIS!'],
+        nove: ['NOVE NO PÂNTANO! 🧌', 'QUEBRANDO O BARRACO: NOVE!'],
+        doze: ['DOZE DO OGRO! VEM PRO PÂNTANO!', 'É DOZE OU NADA, BURRO!'],
+        accept: ['Faz o urro! Aceito!', 'Cai pro pântano!', 'Tô dentro, manda!'],
+        fold: ['Voltei pro pântano...', 'Deixa quieto, burro... corri.'],
+        fourOuro: ['4 de Ouro no pântano! Troquei o coringa! 🧌', 'Xô 4 de Ouro, vem carta braba!'],
+        tie: ['Empachou no pântano!', 'Empachou tudo, burro!'],
+        winTrick1: ['Pântano dominado!', 'Essa primeira é do Sherex!'],
+        cutPass: ['Cortei no pântano e passei a braba pro parceiro!'],
+      },
+    },
+    {
+      id: 'calabreso',
+      name: 'Calabreso',
+      avatar: '🌭',
+      quips: {
+        truco: ['CALMA, CALABRESO! TRUCO!', 'TRUCO, SEU CALABRESO!'],
+        seis: ['CALMA QUE VIROU SEIS!', 'SEIS, CALABRESO!'],
+        accept: ['Calma, eu aceito!', 'Desce aí, calabreso!'],
+        fold: ['Calma, corri...', 'Tô calmo, essa é tua.'],
+        tie: ['Empachou, calabreso!', 'Calma que empachou!'],
+        fourOuro: ['Calma, calabreso! Troquei o 4 de Ouro!'],
+      },
+    },
+    {
+      id: 'casca_de_bala',
+      name: 'Casca de Bala',
+      avatar: '🤠',
+      quips: {
+        truco: ['TRUCO, CASCA DE BALA!', 'EU E MEU CASCA DE BALA: TRUCO!'],
+        accept: ['Bora, casca de bala! Aceito!', 'Desce que a dupla segura!'],
+        partnerNice: ['É nóis, casca de bala!', 'Parceiro raiz demais!'],
+        tie: ['Empachou, casca de bala!'],
+        cutPass: ['Cortei e mandei pro meu casca de bala!'],
+      },
+    },
+    {
+      id: 'amostradinho',
+      name: 'Amostradinho',
+      avatar: '😏',
+      quips: {
+        truco: ['BORA, AMOSTRADINHO! TRUCO!', 'TRUCO PRA APARECER NA RODA!'],
+        seis: ['OLHA O AMOSTRADINHO PEDINDO SEIS!'],
+        accept: ['Claro que aceito, gosto de aparecer!'],
+        fold: ['Fui amostradinho demais... corri!'],
+        fourOuro: ['Olha eu de amostradinho trocando o 4 de Ouro!'],
+        tie: ['Empachou, seu amostradinho!'],
+      },
+    },
+    {
+      id: 'clt_cansado',
+      name: 'CLT Cansado',
+      avatar: '😮‍💨',
+      quips: {
+        truco: ['Escala 6x1 mas o TRUCO tá em dia!', 'TRUCO ANTES DE BATER O PONTO!'],
+        accept: ['Aceito, só quero terminar o expediente...', 'Bora, já tô cansado mesmo.'],
+        fold: ['Bati o ponto e corri...', 'Sem hora extra nessa mão.'],
+        tie: ['Empachou igual busão na segunda!'],
+        fourOuro: ['Pelo menos o 4 de Ouro me deu folga! Troquei!'],
+      },
+    },
+    {
+      id: 'aura_9999',
+      name: 'Aura +9999',
+      avatar: '🗿',
+      quips: {
+        truco: ['TRUCO! +10000 DE AURA 🗿', 'FARMANDO AURA: TRUCO!'],
+        seis: ['SEIS! AURA IMBATÍVEL 🗿'],
+        accept: ['Aura intacta. Aceito.', 'Sem perder aura: desce!'],
+        fold: ['-5000 de aura... corri.'],
+        fourOuro: ['4 de Ouro? Aura infinita trocando o coringa!'],
+        tie: ['Empachou, aura empatada!'],
+      },
+    },
+    {
+      id: 'moggador',
+      name: 'Moggador',
+      avatar: '🤫',
+      quips: {
+        truco: ['MOGGADO! TRUCO! 🤫', 'TRUCO SEM QUEBRAR O MEWING!'],
+        accept: ['Nem me moggou. Aceito!', 'Desce que eu moggo essa mesa!'],
+        fold: ['Fui moggado nessa... corri.'],
+        tie: ['Empachou o mewing!'],
+        winTrick1: ['Moggados na primeira!'],
+      },
+    },
+    {
+      id: 'tigrinho_falido',
+      name: 'Tigrinho Falido',
+      avatar: '🐯',
+      quips: {
+        truco: ['SOLTA A CARTA, TIGRINHO! TRUCO!', 'AGORA PAGA! TRUCO!'],
+        seis: ['DOBREI A BANCA: SEIS!'],
+        accept: ['All-in no truco! Aceito!', 'Horário pagante, desce!'],
+        fold: ['Quebrei a banca... corri!'],
+        fourOuro: ['Bugou a plataforma! Troquei o 4 de Ouro!'],
+        tie: ['Empachou, não soltou a carta!'],
+      },
+    },
+    {
+      id: 'receba',
+      name: 'Receba',
+      avatar: '🧤',
+      quips: {
+        truco: ['RECEBA ESSE TRUCO!', 'GRAÇAS A DEUS! TRUCO!'],
+        seis: ['RECEBA SEIS! O MELHOR DO MUNDO!'],
+        accept: ['RECEBA! Tô dentro!', 'Aqui é o melhor da mesa, aceito!'],
+        winTrick1: ['RECEBA! Primeira é nossa!'],
+        tie: ['Empachou, mas RECEBA!'],
+      },
+    },
+    {
+      id: 'bora_bill',
+      name: 'Bora Bill',
+      avatar: '📣',
+      quips: {
+        truco: ['BORA BILL! TRUCO!', 'TRUCO DO FI DO BILL!'],
+        accept: ['BORA BILL! Aceito!'],
+        fold: ['Correu o fi do Bill...'],
+        tie: ['Empachou, bora Bill!'],
+      },
+    },
+    {
+      id: 'gege',
+      name: 'Gegê',
+      avatar: '😎',
+      quips: {
+        truco: ['GG EZ! TRUCO!', 'TRUCO, JÁ ERA A PARTIDA!'],
+        accept: ['Aceito, já deu GG!'],
+        fold: ['Dei FF... corri!'],
+        tie: ['Empachou, quase GG!'],
+      },
+    },
+    {
+      id: 'la_ele',
+      name: 'Lá Ele 3000',
+      avatar: '🤨',
+      quips: {
+        truco: ['TRUCO! E LÁ ELE!', 'LÁ ELE MIL VEZES! TRUCO!'],
+        accept: ['Aceito, mas lá ele!', 'Cai pra dentro!'],
+        fold: ['Sai fora, lá ele! Corri.'],
+        tie: ['Empachou! Lá ele!'],
+      },
+    },
+    {
+      id: 'miranha_br',
+      name: 'Miranha BR',
+      avatar: '🕷️',
+      quips: {
+        truco: ['SENTIDO ARANHA APITOU: TRUCO!', 'TRUCO NA TEIA!'],
+        accept: ['Segurei na teia! Aceito!'],
+        tie: ['Empachou igual os 3 Miranhas apontando!'],
+      },
+    },
+    {
+      id: 'capivara_sc',
+      name: 'Capivara de SC',
+      avatar: '🦫',
+      quips: {
+        truco: ['TRUCO DE BOA NA LAGOA!', 'DEIXA COM A CAPIVARA: TRUCO!'],
+        accept: ['De boa, aceito!', 'Tranquilão, pode mandar!'],
+        tie: ['Empachou de boa na lagoa!'],
+        fourOuro: ['Capivara catarinense trocou o 4 de Ouro!'],
+      },
+    },
+  ];
+
+  function getBotProfileById(id) {
+    if (!id) return null;
+    return MEME_BOT_POOL.find((b) => b.id === id) || null;
+  }
+
+  function pickMemeBots(count, excludeIds = [], preferSherex = true) {
+    const excluded = new Set(excludeIds || []);
+    const available = MEME_BOT_POOL.filter((b) => !excluded.has(b.id));
+    const pool = available.length >= count ? available.slice() : MEME_BOT_POOL.slice();
+
+    // Fisher-Yates shuffle
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = pool[i];
+      pool[i] = pool[j];
+      pool[j] = tmp;
+    }
+
+    const picked = [];
+    if (preferSherex && count > 0 && !excluded.has('sherex') && Math.random() < 0.65) {
+      const shIdx = pool.findIndex((b) => b.id === 'sherex');
+      if (shIdx !== -1) {
+        picked.push(pool.splice(shIdx, 1)[0]);
+      }
+    }
+
+    while (picked.length < count && pool.length > 0) {
+      picked.push(pool.shift());
+    }
+
+    // Embaralha a ordem dos escolhidos pra Sherex variar de posição (parceiro ou adversário)
+    for (let i = picked.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = picked[i];
+      picked[i] = picked[j];
+      picked[j] = tmp;
+    }
+
+    return picked;
+  }
+
+  // Retrocompatibilidade
   const BOT_PROFILES = {
-    partner: { name: 'Seu Joca', avatar: '🤠' },
-    east: { name: 'Beto', avatar: '🎩' },
-    west: { name: 'Chico', avatar: '🧔' },
-    soloOpp: { name: 'Tião da Serra', avatar: '🧔' },
+    partner: MEME_BOT_POOL[0],
+    east: MEME_BOT_POOL[1],
+    west: MEME_BOT_POOL[2],
+    soloOpp: MEME_BOT_POOL[0],
   };
 
   const BOT_QUIPS = {
@@ -115,7 +333,7 @@
     fourOuro: ['Descartei o 4 de Ouro e troquei o coringa!', 'Tchau 4 de Ouro, vem carta nova!', 'Troquei o coringa!'],
     winTrick1: ['Primeira é nossa!', 'Boa!', 'Começamos bem!'],
     partnerNice: ['Boa, parceiro!', 'Segura essa!', 'É nóis!'],
-    tie: ['Cangou!', 'Embuchou!', 'Parda!'],
+    tie: ['Empachou!', 'Empachou tudo!', 'Amarrado, empachou!', 'Ih, empachou!'],
     hide: ['Escondi!', 'Vai no escuro!', 'Segredo...'],
     envido: ['ENVIDO!', 'Envido na mesa!'],
     realEnvido: ['REAL ENVIDO!'],
@@ -130,7 +348,14 @@
     cutSkip: ['Cortei seco, pode dar as cartas!', 'Só cortei o monte!'],
   };
 
-  function pickQuip(category) {
+  function pickQuip(category, botProfileId) {
+    if (botProfileId) {
+      const prof = getBotProfileById(botProfileId);
+      const custom = prof && prof.quips && prof.quips[category];
+      if (custom && custom.length > 0 && Math.random() < 0.72) {
+        return custom[Math.floor(Math.random() * custom.length)];
+      }
+    }
     const list = BOT_QUIPS[category];
     if (!list || list.length === 0) return '';
     return list[Math.floor(Math.random() * list.length)];
@@ -139,7 +364,7 @@
   Truco.Constants = {
     SUITS, SUIT_META, RANKS, STRENGTH_ASC, RANK_NAMES,
     SUIT_ORDER_PRESETS, GAUDERIO_MANILHAS, BET_STEPS, ENVIDO_LEVELS,
-    TABLE_SIGNALS, DEFAULT_SETTINGS, BOT_PROFILES, BOT_QUIPS,
-    PLAYER_AVATARS, PLAYER_TITLES, getPlayerTitle, pickQuip,
+    TABLE_SIGNALS, DEFAULT_SETTINGS, MEME_BOT_POOL, BOT_PROFILES, BOT_QUIPS,
+    PLAYER_AVATARS, PLAYER_TITLES, getPlayerTitle, getBotProfileById, pickMemeBots, pickQuip,
   };
 })(window);

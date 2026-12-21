@@ -28,13 +28,19 @@
       $('btn-close-lobby').addEventListener('click', () => { $('modal-lobby').hidden = true; });
 
       $('btn-rematch').addEventListener('click', () => {
-        $('modal-match-end').hidden = true;
         if (this.cb.onRematch) this.cb.onRematch();
       });
       $('btn-end-lobby').addEventListener('click', () => {
         $('modal-match-end').hidden = true;
         if (this.cb.onOpenRules) this.cb.onOpenRules();
       });
+      const btnEndMpRoom = $('btn-end-mp-room');
+      if (btnEndMpRoom) {
+        btnEndMpRoom.addEventListener('click', () => {
+          $('modal-match-end').hidden = true;
+          if (this.cb.onReturnToMpRoom) this.cb.onReturnToMpRoom();
+        });
+      }
 
       document.querySelectorAll('.segmented').forEach((group) => {
         group.addEventListener('click', (e) => {
@@ -180,21 +186,39 @@
       $('btn-sound').classList.toggle('muted', !enabled);
     }
 
-    showMatchEnd(payload, settings) {
+    showMatchEnd(payload, settings, mpCtx = {}) {
       const won = payload.winnerTeam === 0;
+      const isMp = !!mpCtx.isMultiplayer;
+      const isHost = mpCtx.isHost !== false;
       $('match-end-trophy').textContent = won ? '🏆' : '🃏';
       $('match-end-title').textContent = won ? 'Vitória da sua Mesa!' : 'Derrota desta vez...';
       $('match-end-subtitle').textContent = won
         ? `Você fechou a partida em ${payload.scores[0]} × ${payload.scores[1]} (meta: ${settings.targetScore}).`
         : `Adversários fecharam em ${payload.scores[1]} × ${payload.scores[0]}. Bora revanche!`;
 
+      const st = payload.stats || { handsPlayed: 0, trucosWonUs: 0, fourOuroUsed: 0 };
+      const qd = payload.quedas || [0, 0];
       $('match-end-stats').innerHTML = `
-        <div class="stat-pill"><span class="stat-pill-label">Quedas (Nós × Eles)</span><span class="stat-pill-val">${payload.quedas[0]} × ${payload.quedas[1]}</span></div>
-        <div class="stat-pill"><span class="stat-pill-label">Mãos Jogadas</span><span class="stat-pill-val">${payload.stats.handsPlayed}</span></div>
-        <div class="stat-pill"><span class="stat-pill-label">Trucos Vencidos</span><span class="stat-pill-val">${payload.stats.trucosWonUs}</span></div>
-        <div class="stat-pill"><span class="stat-pill-label">4 de Ouro Usados</span><span class="stat-pill-val">${payload.stats.fourOuroUsed}</span></div>
+        <div class="stat-pill"><span class="stat-pill-label">Quedas (Nós × Eles)</span><span class="stat-pill-val">${qd[0]} × ${qd[1]}</span></div>
+        <div class="stat-pill"><span class="stat-pill-label">Mãos Jogadas</span><span class="stat-pill-val">${st.handsPlayed || 0}</span></div>
+        <div class="stat-pill"><span class="stat-pill-label">Trucos Vencidos</span><span class="stat-pill-val">${st.trucosWonUs || 0}</span></div>
+        <div class="stat-pill"><span class="stat-pill-label">4 de Ouro Usados</span><span class="stat-pill-val">${st.fourOuroUsed || 0}</span></div>
       `;
+
+      $('btn-end-lobby').hidden = isMp;
+      if ($('btn-end-mp-room')) $('btn-end-mp-room').hidden = !(isMp && isHost);
+      const rematchBtn = $('btn-rematch');
+      rematchBtn.disabled = false;
+      rematchBtn.textContent = isMp && !isHost ? 'Pedir Revanche' : 'Jogar Revanche';
+      this.setMatchEndNote(mpCtx.note || '');
       $('modal-match-end').hidden = false;
+    }
+
+    setMatchEndNote(text) {
+      const el = $('match-end-mp-note');
+      if (!el) return;
+      el.textContent = text || '';
+      el.hidden = !text;
     }
 
     showCallout(mainText, subText = '', variant = '', duration = 1450) {
@@ -727,6 +751,16 @@
         }
         $(`role-${p.pos}`).textContent = p.role;
         $(`avatar-${p.pos}`).textContent = p.avatar;
+        const connEl = $(`conn-${p.pos}`);
+        if (connEl) {
+          if (state.isOnline) {
+            connEl.hidden = false;
+            connEl.className = `conn-dot ${p.isBot ? 'bot' : 'online'}`;
+            connEl.title = p.isBot ? 'Bot na mesa' : 'Jogador online conectado';
+          } else {
+            connEl.hidden = true;
+          }
+        }
         $(`dealer-${p.pos}`).hidden = state.dealerSeat !== p.seat;
         $(`mao-${p.pos}`).hidden = !h || h.maoSeat !== p.seat;
 
@@ -913,7 +947,7 @@
       }
       if (state.phase === 'trick_end') {
         const lastRes = h.trickResults[h.trickResults.length - 1];
-        if (lastRes === 'tie') return 'Empatou (cangou)!';
+        if (lastRes === 'tie') return 'Empachou!';
         const w = state.players[h.lastTrickWinnerSeat];
         return `${w ? w.name : ''} venceu a ${h.roundIndex + 1}ª rodada!`;
       }

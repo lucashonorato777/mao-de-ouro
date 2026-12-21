@@ -7,10 +7,19 @@
   <title>Mão de Ouro — Truco Catarinense • Baralho Espanhol</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 
 <body>
+  <!-- TOAST DE CONFIRMAÇÃO GLOBAL -->
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden>
+    <span class="app-toast-icon" id="app-toast-icon">✓</span>
+    <span class="app-toast-text" id="app-toast-text">Salvo com sucesso!</span>
+  </div>
+
   <!-- MENU INICIAL COMPLETO (HOME SCREEN — MÃO DE OURO) -->
   <section id="home-screen" class="home-screen" aria-label="Menu Inicial Mão de Ouro">
     <div class="home-bg-glow" aria-hidden="true"></div>
@@ -202,11 +211,12 @@
 
           <section class="seat seat-north" id="seat-north" aria-label="Jogador do topo">
             <div class="seat-badge" id="badge-north">
-              <div class="avatar" id="avatar-north">🤠</div>
+              <div class="avatar" id="avatar-north">🧌</div>
               <div class="seat-info">
                 <span class="seat-name" id="name-north">Parceiro</span>
                 <span class="seat-role" id="role-north">Dupla</span>
               </div>
+              <span class="conn-dot" id="conn-north" hidden></span>
               <span class="dealer-chip" id="dealer-north" hidden title="Quem deu as cartas">D</span>
               <span class="mao-chip" id="mao-north" hidden title="Mão (primeiro a jogar)">M</span>
             </div>
@@ -216,11 +226,12 @@
 
           <section class="seat seat-west" id="seat-west" hidden aria-label="Jogador da esquerda">
             <div class="seat-badge" id="badge-west">
-              <div class="avatar" id="avatar-west">🧔</div>
+              <div class="avatar" id="avatar-west">🤠</div>
               <div class="seat-info">
-                <span class="seat-name" id="name-west">Chico</span>
+                <span class="seat-name" id="name-west">Adversário</span>
                 <span class="seat-role" id="role-west">Adversário</span>
               </div>
+              <span class="conn-dot" id="conn-west" hidden></span>
               <span class="dealer-chip" id="dealer-west" hidden title="Quem deu as cartas">D</span>
               <span class="mao-chip" id="mao-west" hidden title="Mão (primeiro a jogar)">M</span>
             </div>
@@ -230,11 +241,12 @@
 
           <section class="seat seat-east" id="seat-east" hidden aria-label="Jogador da direita">
             <div class="seat-badge" id="badge-east">
-              <div class="avatar" id="avatar-east">🎩</div>
+              <div class="avatar" id="avatar-east">🌭</div>
               <div class="seat-info">
-                <span class="seat-name" id="name-east">Beto</span>
+                <span class="seat-name" id="name-east">Adversário</span>
                 <span class="seat-role" id="role-east">Adversário</span>
               </div>
+              <span class="conn-dot" id="conn-east" hidden></span>
               <span class="dealer-chip" id="dealer-east" hidden title="Quem deu as cartas">D</span>
               <span class="mao-chip" id="mao-east" hidden title="Mão (primeiro a jogar)">M</span>
             </div>
@@ -301,6 +313,7 @@
                 <span class="seat-name" id="name-south">Você</span>
                 <span class="seat-role" id="role-south">Nós</span>
               </div>
+              <span class="conn-dot" id="conn-south" hidden></span>
               <span class="dealer-chip" id="dealer-south" hidden title="Quem deu as cartas">D</span>
               <span class="mao-chip" id="mao-south" hidden title="Mão (primeiro a jogar)">M</span>
             </div>
@@ -597,7 +610,7 @@
 
         <div class="mp-panel" id="mp-panel-browse">
           <div class="mp-list-head">
-            <span>Escolha uma roda para sentar (salas com 🔒 pedem senha):</span>
+            <span>Salas abertas na sua rede ou abas ativas (com 🔒 pedem senha):</span>
             <button type="button" class="btn-mini" id="btn-refresh-rooms">↻ Atualizar</button>
           </div>
           <div class="mp-rooms-list" id="mp-rooms-list"></div>
@@ -679,9 +692,55 @@
           </div>
         </div>
 
-        <div class="mp-seats-grid" id="mp-seats-grid"></div>
-        <p class="setting-hint" style="text-align:center;margin:6px 0 10px;">
-          Lugares vagos são preenchidos automaticamente por Bots inteligentes ao iniciar a partida.
+        <div id="mp-swap-banner" class="mp-swap-banner" hidden>
+          <span id="mp-swap-text"></span>
+          <div class="mp-swap-actions">
+            <button type="button" class="btn-mini-gold" id="btn-swap-accept">✓ Aceitar</button>
+            <button type="button" class="btn-mini" id="btn-swap-decline">✕ Recusar</button>
+          </div>
+        </div>
+
+        <div class="mp-quick-rules" id="mp-quick-rules">
+          <div id="mp-quick-rules-host" class="mp-rules-host-grid">
+            <div class="mp-rule-item">
+              <span class="mp-rule-lbl">Meta</span>
+              <div class="mp-pill-group" data-mprule="targetScore">
+                <button type="button" class="mp-pill-btn active" data-value="12">12</button>
+                <button type="button" class="mp-pill-btn" data-value="24">24</button>
+              </div>
+            </div>
+            <div class="mp-rule-item">
+              <span class="mp-rule-lbl">Manilhas</span>
+              <div class="mp-pill-group" data-mprule="manilhaMode">
+                <button type="button" class="mp-pill-btn active" data-value="catarinense">Vira SC</button>
+                <button type="button" class="mp-pill-btn" data-value="gauderio">Gaudério</button>
+              </div>
+            </div>
+            <div class="mp-rule-item" id="mp-rule-4ouro-wrap">
+              <span class="mp-rule-lbl">4 de Ouro</span>
+              <div class="mp-pill-group" data-mprule="enableFourOuro">
+                <button type="button" class="mp-pill-btn active" data-value="true">ON</button>
+                <button type="button" class="mp-pill-btn" data-value="false">OFF</button>
+              </div>
+            </div>
+            <div class="mp-rule-item">
+              <span class="mp-rule-lbl">Bots</span>
+              <div class="mp-pill-group" data-mprule="difficulty">
+                <button type="button" class="mp-pill-btn" data-value="easy">Fácil</button>
+                <button type="button" class="mp-pill-btn active" data-value="medium">Médio</button>
+                <button type="button" class="mp-pill-btn" data-value="hard">Difícil</button>
+              </div>
+            </div>
+          </div>
+          <div id="mp-quick-rules-client" class="mp-rules-client-bar" hidden>
+            <span class="mp-rule-lbl">REGRAS DA SALA:</span>
+            <div class="mp-rules-pills" id="mp-rules-pills"></div>
+          </div>
+        </div>
+
+        <div class="mp-teams-wrap" id="mp-seats-grid"></div>
+        <p class="setting-hint" style="text-align:center;margin:6px 0 8px;">
+          Clique em <strong>Sentar Aqui</strong> para mudar de time ou cadeira. Vagas livres são preenchidas por Bots Memes 2026!
         </p>
 
         <div class="mp-chat-box">
@@ -695,7 +754,11 @@
 
         <div class="mp-waiting-footer">
           <button type="button" class="btn-secondary" id="btn-leave-room">Sair da Sala</button>
-          <button type="button" class="btn-primary-gold" id="btn-mp-start-match">Iniciar Partida da Sala</button>
+          <div class="mp-footer-right">
+            <span class="mp-ready-hint" id="mp-ready-hint" hidden></span>
+            <button type="button" class="btn-ready-toggle" id="btn-mp-ready" hidden>✅ Ficar Pronto</button>
+            <button type="button" class="btn-primary-gold" id="btn-mp-start-match">Iniciar Partida da Sala</button>
+          </div>
         </div>
       </div>
     </div>
@@ -814,9 +877,11 @@
       <h2 id="match-end-title" class="modal-title">Vitória!</h2>
       <p id="match-end-subtitle" class="match-end-subtitle"></p>
       <div class="match-end-stats" id="match-end-stats"></div>
+      <p class="match-end-mp-note" id="match-end-mp-note" hidden></p>
       <div class="modal-footer center">
         <button type="button" class="btn-secondary" id="btn-end-home">Menu Inicial</button>
         <button type="button" class="btn-secondary" id="btn-end-lobby">Regras</button>
+        <button type="button" class="btn-secondary" id="btn-end-mp-room" hidden>Voltar à Sala</button>
         <button type="button" class="btn-primary-gold" id="btn-rematch">Jogar Revanche</button>
       </div>
     </div>
